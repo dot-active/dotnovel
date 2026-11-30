@@ -59,10 +59,34 @@ const handler = clerkMiddleware(async (auth, req) => {
   return intlMiddleware(req)
 })
 
+// TEMPORARY diagnostics: one log line per request that reaches middleware
+// (static assets are excluded by the matcher), so the Vercel runtime logs show
+// who keeps waking the Neon compute. Remove once the source is identified.
+function logRequest(req: NextRequest, blocked: boolean) {
+  const h = req.headers
+  console.log(
+    '[req] ' +
+      JSON.stringify({
+        m: req.method,
+        p: req.nextUrl.pathname,
+        ua: h.get('user-agent') ?? '',
+        ref: h.get('referer') ?? '',
+        ip: h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '',
+        c: h.get('x-vercel-ip-country') ?? '',
+        rsc: h.has('rsc') || h.has('next-router-prefetch'),
+        ck: h.has('cookie'),
+        blocked,
+      })
+  )
+}
+
 export default function middleware(req: NextRequest, event: NextFetchEvent) {
   // Turn away AI/SEO scrapers at the edge, before any page render touches the
   // database. robots.txt stays reachable so they can read the disallow rule.
-  if (req.nextUrl.pathname !== '/robots.txt' && isBlockedBot(req.headers.get('user-agent'))) {
+  const blocked =
+    req.nextUrl.pathname !== '/robots.txt' && isBlockedBot(req.headers.get('user-agent'))
+  logRequest(req, blocked)
+  if (blocked) {
     return new NextResponse(null, { status: 403 })
   }
   return handler(req, event)
