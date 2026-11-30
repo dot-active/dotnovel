@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client'
 import { PrismaNeonHTTP } from '@prisma/adapter-neon'
 import { neon, types } from '@neondatabase/serverless'
 import { translateChapter } from './translateChapter'
+import { notifyRevalidate } from '../lib/notifyRevalidate'
 
 types.setTypeParser(types.builtins.TIMESTAMP, (v: string) => v)
 types.setTypeParser(types.builtins.TIMESTAMPTZ, (v: string) => v)
@@ -53,6 +54,7 @@ export const translateChapters = task({
           errorMessage: failedCount > 0 ? `${failedCount}/${chapterIds.length} chapters failed` : null,
         },
       })
+      await notifyRevalidate()
     } catch (err) {
       await prisma.translationRequest.update({
         where: { id: translationRequestId },

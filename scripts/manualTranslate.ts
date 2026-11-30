@@ -4,6 +4,7 @@ import { neon, types } from '@neondatabase/serverless'
 import * as fs from 'fs'
 import * as path from 'path'
 import { simplifiedToTraditional, traditionalToSimplified } from '../src/lib/opencc'
+import { notifyRevalidate } from '../src/lib/notifyRevalidate'
 
 // Manual translation workflow — never calls the Anthropic API, so it costs no
 // Claude Console tokens. The translating itself is done by Claude Code (in a
@@ -290,9 +291,11 @@ async function main() {
     case 'list':
       return cmdList()
     case 'export':
-      return cmdExport(arg)
+      await cmdExport(arg)
+      return notifyRevalidate()
     case 'import':
-      return cmdImport(arg)
+      await cmdImport(arg)
+      return notifyRevalidate()
     case 'cancel':
       return cmdCancel(arg)
     default:
