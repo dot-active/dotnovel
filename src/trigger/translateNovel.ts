@@ -4,6 +4,7 @@ import { PrismaNeonHTTP } from '@prisma/adapter-neon'
 import { neon, types } from '@neondatabase/serverless'
 import { simplifiedToTraditional, traditionalToSimplified } from '../lib/opencc'
 import { translateWithClaude, type TranslateKind } from '../lib/translate'
+import { notifyRevalidate } from '../lib/notifyRevalidate'
 
 types.setTypeParser(types.builtins.TIMESTAMP, (v: string) => v)
 types.setTypeParser(types.builtins.TIMESTAMPTZ, (v: string) => v)
@@ -119,6 +120,7 @@ export const translateNovel = task({
         where: { id: translationRequestId },
         data: { status: 'completed' },
       })
+      await notifyRevalidate()
     } catch (err) {
       await prisma.translationRequest.update({
         where: { id: translationRequestId },

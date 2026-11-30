@@ -12,13 +12,15 @@ import { prisma } from '@/lib/prisma'
  *
  * Freshness: entries expire after REVALIDATE_SECONDS. Writes made through the
  * app call invalidatePublicContent() / invalidateCommentCounts() so they show
- * up right away; writes made elsewhere (Trigger.dev tasks, the manual
- * translation script) appear once the entry expires.
+ * up right away; the Trigger.dev tasks and the manual translation script flush
+ * it through POST /api/revalidate (src/lib/notifyRevalidate.ts) when they
+ * finish. If that is not configured, their writes appear once the entry
+ * expires.
  *
  * Cached values round-trip through JSON, so Date fields come back as strings.
  */
 
-const REVALIDATE_SECONDS = 600
+const REVALIDATE_SECONDS = 6 * 60 * 60
 const PUBLIC_CONTENT_TAG = 'public-content'
 const COMMENT_COUNTS_TAG = 'comment-counts'
 
