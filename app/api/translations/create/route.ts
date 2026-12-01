@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { isSupportedLocale } from '@/i18n/routing'
 import { tasks } from '@trigger.dev/sdk/v3'
 import type { translateNovel } from '@/src/trigger/translateNovel'
 
@@ -11,6 +12,9 @@ export async function POST(req: NextRequest) {
   const { novelId, targetLocale, overwrite } = await req.json()
   if (!novelId || !targetLocale) {
     return NextResponse.json({ error: 'Missing novelId or targetLocale' }, { status: 400 })
+  }
+  if (!isSupportedLocale(targetLocale)) {
+    return NextResponse.json({ error: 'Unsupported targetLocale' }, { status: 400 })
   }
 
   // Verify ownership

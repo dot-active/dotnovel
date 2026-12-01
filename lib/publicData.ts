@@ -332,7 +332,18 @@ export const getChapterPage = unstable_cache(
       }),
     ])
 
-    return { chapter, novelCards, prevChapter, nextChapter }
+    // The reader only shows this locale's text; the other translations are
+    // needed just for the language switcher (locale + title). Dropping their
+    // content keeps each cache entry ~1/6 the size — entries holding every
+    // translation's full text overflowed the Data Cache and got evicted.
+    const slimChapter = {
+      ...chapter,
+      translations: chapter.translations.map((tr) =>
+        tr.locale === locale ? tr : { ...tr, content: '' }
+      ),
+    }
+
+    return { chapter: slimChapter, novelCards, prevChapter, nextChapter }
   },
   ['chapter-page'],
   contentCache

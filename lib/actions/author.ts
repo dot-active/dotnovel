@@ -9,6 +9,7 @@ import { tasks } from '@trigger.dev/sdk/v3'
 import type { translateChapter } from '@/src/trigger/translateChapter'
 import type { translateNovel } from '@/src/trigger/translateNovel'
 import { invalidatePublicContent } from '@/lib/publicData'
+import { isSupportedLocale } from '@/i18n/routing'
 
 // Chapter.order is only unique per-novel, not per-volume, and deleting a
 // chapter never renumbers the ones after it — so a stale "next order"
@@ -37,6 +38,9 @@ export async function createNovel(formData: FormData) {
 
   if (!title?.trim() || !description?.trim() || !sourceLocale) {
     throw new Error('Required fields missing')
+  }
+  if (!isSupportedLocale(sourceLocale) || !targetLocales.filter(Boolean).every(isSupportedLocale)) {
+    throw new Error('Unsupported language')
   }
 
   const user = await currentUser()
@@ -110,6 +114,7 @@ export async function createChapter(
   const volumeId = (formData.get('volumeId') as string) || null
 
   if (!title || !content) return { error: 'Title and content are required' }
+  if (!isSupportedLocale(sourceLocale)) return { error: 'Unsupported language' }
   if (isNaN(order)) return { error: 'Invalid chapter order' }
 
   const novel = await prisma.novel.findFirst({ where: { id: novelId, authorId: userId } })
@@ -164,6 +169,7 @@ export async function updateNovel(formData: FormData) {
   const description = (formData.get('description') as string).trim()
   const locale = formData.get('locale') as string
   const editLocale = (formData.get('editLocale') as string) || ''
+  if (editLocale && !isSupportedLocale(editLocale)) throw new Error('Unsupported language')
 
   // SEO meta — all optional; empty input is stored as null
   const metaField = (name: string) =>
@@ -265,6 +271,9 @@ export async function updateChapter(
 
   if (!title || !content) return { error: 'Title and content are required' }
   if (isNaN(order)) return { error: 'Invalid chapter order' }
+  if ((editLocale && !isSupportedLocale(editLocale)) || !retranslateLocales.every(isSupportedLocale)) {
+    return { error: 'Unsupported language' }
+  }
 
   const chapter = await prisma.chapter.findFirst({
     where: { id: chapterId },
