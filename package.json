@@ -16,7 +16,8 @@
     "import:novels": "npx --yes tsx scripts/importNovels.ts",
     "export:novel": "npx --yes tsx scripts/exportNovel.ts",
     "test:smoke": "node tests/smoke-test.mjs",
-    "translate:manual": "npx --yes tsx scripts/manualTranslate.ts"
+    "translate:manual": "npx --yes tsx scripts/manualTranslate.ts",
+    "warm:cache": "node scripts/warmCache.mjs"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

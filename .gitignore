@@ -45,4 +45,5 @@ next-env.d.ts
 # the repo so scheduled cloud routines can run it.
 scripts/*
 !scripts/manualTranslate.ts
+!scripts/warmCache.mjs
 content/
