@@ -34,8 +34,10 @@ export default async function OnboardingPage({
 
   // GA4 sign_up: fire only for a genuinely new registration. The
   // TrackSignUp component itself guards against double-firing.
+  // Note: Clerk's server-side User.createdAt is already a number
+  // (milliseconds since epoch), not a Date — no .getTime() call.
   const isNewSignup =
-    !!user && Date.now() - user.createdAt.getTime() <= NEW_SIGNUP_WINDOW_MS
+    !!user && Date.now() - user.createdAt <= NEW_SIGNUP_WINDOW_MS
   // Sign-up method for the event: the OAuth provider when the account was
   // created that way, otherwise the generic Clerk label.
   const signupMethod = user?.externalAccounts?.[0]?.provider ?? 'clerk'
