@@ -31,6 +31,8 @@ export const BLOCKED_BOTS = [
   'PetalBot',
   'serpstatbot',
   'MegaIndex',
+  'Reflectionbot',
+  'Amzn-SearchBot',
 ] as const
 
 const blockedBotPattern = new RegExp(BLOCKED_BOTS.join('|'), 'i')
