@@ -2,7 +2,7 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import createIntlMiddleware from 'next-intl/middleware'
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
 import { routing } from './i18n/routing'
-import { isBlockedBot } from './lib/blockedBots'
+import { isBlockedBot, isProbePath } from './lib/blockedBots'
 
 const intlMiddleware = createIntlMiddleware(routing)
 
@@ -83,8 +83,11 @@ function logRequest(req: NextRequest, blocked: boolean) {
 export default function middleware(req: NextRequest, event: NextFetchEvent) {
   // Turn away AI/SEO scrapers at the edge, before any page render touches the
   // database. robots.txt stays reachable so they can read the disallow rule.
-  const blocked =
-    req.nextUrl.pathname !== '/robots.txt' && isBlockedBot(req.headers.get('user-agent'))
+  const pathname = req.nextUrl.pathname
+  if (isProbePath(pathname)) {
+    return new NextResponse(null, { status: 404 })
+  }
+  const blocked = pathname !== '/robots.txt' && isBlockedBot(req.headers.get('user-agent'))
   logRequest(req, blocked)
   if (blocked) {
     return new NextResponse(null, { status: 403 })

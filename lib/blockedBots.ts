@@ -35,6 +35,21 @@ export const BLOCKED_BOTS = [
 
 const blockedBotPattern = new RegExp(BLOCKED_BOTS.join('|'), 'i')
 
+// Crawlers that disguise themselves as a browser. The iOS 13.2.3 Safari string
+// below is sent verbatim by a crawler fleet on Tencent Cloud IPs (seen from
+// 43.166.x, 49.51.x and 124.220.x); a real device on that 2019 iOS release is
+// vanishingly rare, and these hits were waking the database on cache misses.
+const disguisedBotPatterns = [/iPhone OS 13_2_3 like Mac OS X.*Version\/13\.0\.3 /]
+
 export function isBlockedBot(userAgent: string | null): boolean {
-  return !!userAgent && blockedBotPattern.test(userAgent)
+  if (!userAgent) return false
+  return blockedBotPattern.test(userAgent) || disguisedBotPatterns.some((p) => p.test(userAgent))
+}
+
+// Vulnerability scanners probing for WordPress / PHP / dotfiles. None of these
+// exist here; answer 404 before auth and page rendering run.
+const probePathPattern = /^\/(wp-|wordpress\/|xmlrpc|phpmyadmin)|\.php$|\/\.(env|git)(\/|$)/i
+
+export function isProbePath(pathname: string): boolean {
+  return probePathPattern.test(pathname)
 }

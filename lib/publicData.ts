@@ -10,21 +10,26 @@ import { prisma } from '@/lib/prisma'
  * go through the Next data cache instead, so the database is only touched on
  * a cache miss.
  *
- * Freshness: entries expire after REVALIDATE_SECONDS. Writes made through the
+ * Freshness: content entries (novel/chapter pages, categories, comment
+ * counts) never expire on a timer — a crawler walking thousands of chapter
+ * pages would otherwise wake the database again for every page whose entry
+ * had lapsed. The home page and novel list, which sort by view count, refresh
+ * at most daily (LIST_REVALIDATE_SECONDS). Writes made through the
  * app call invalidatePublicContent() / invalidateCommentCounts() so they show
  * up right away; the Trigger.dev tasks and the manual translation script flush
  * it through POST /api/revalidate (src/lib/notifyRevalidate.ts) when they
- * finish. If that is not configured, their writes appear once the entry
- * expires.
+ * finish. If that is not configured, their writes only appear after the next
+ * in-app write or deployment.
  *
  * Cached values round-trip through JSON, so Date fields come back as strings.
  */
 
-const REVALIDATE_SECONDS = 6 * 60 * 60
+const LIST_REVALIDATE_SECONDS = 24 * 60 * 60
 const PUBLIC_CONTENT_TAG = 'public-content'
 const COMMENT_COUNTS_TAG = 'comment-counts'
 
-const contentCache = { tags: [PUBLIC_CONTENT_TAG], revalidate: REVALIDATE_SECONDS }
+const contentCache = { tags: [PUBLIC_CONTENT_TAG], revalidate: false as const }
+const listCache = { tags: [PUBLIC_CONTENT_TAG], revalidate: LIST_REVALIDATE_SECONDS }
 
 export function invalidatePublicContent() {
   revalidateTag(PUBLIC_CONTENT_TAG)
@@ -83,7 +88,7 @@ export const getHomeNovels = unstable_cache(
     return { featuredNovels, trendingNovels }
   },
   ['home-novels'],
-  contentCache
+  listCache
 )
 
 // ── Novel list ────────────────────────────────────────────────────────────
@@ -153,7 +158,7 @@ export const getNovelList = unstable_cache(
     return { novels, total }
   },
   ['novel-list'],
-  contentCache
+  listCache
 )
 
 export const getCategories = unstable_cache(
@@ -346,5 +351,5 @@ export const getChapterCommentCounts = unstable_cache(
     return counts
   },
   ['chapter-comment-counts'],
-  { tags: [COMMENT_COUNTS_TAG], revalidate: REVALIDATE_SECONDS }
+  { tags: [COMMENT_COUNTS_TAG], revalidate: false }
 )
