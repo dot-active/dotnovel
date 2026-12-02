@@ -30,6 +30,6 @@ export async function DELETE(
     data: { isDeleted: true },
   })
 
-  invalidateCommentCounts()
+  invalidateCommentCounts(comment.chapterId)
   return NextResponse.json({ success: true })
 }

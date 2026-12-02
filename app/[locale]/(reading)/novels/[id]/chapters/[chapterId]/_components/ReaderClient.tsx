@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useMemo, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useAuth } from '@clerk/nextjs'
 import { useTranslations } from 'next-intl'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faGear } from '@fortawesome/free-solid-svg-icons'
@@ -40,7 +40,6 @@ export interface ReaderClientProps {
   chapterTitle: string
   paragraphs: { text: string; commentCount: number }[]
   cards: CardData[]
-  userId: string | null
   prevChapter: { id: string; title: string } | null
   nextChapter: { id: string; title: string } | null
   availableLocales: AvailableLocale[]
@@ -84,7 +83,6 @@ export default function ReaderClient({
   chapterTitle,
   paragraphs,
   cards,
-  userId,
   prevChapter,
   nextChapter,
   availableLocales,
@@ -93,8 +91,14 @@ export default function ReaderClient({
   tCatalog,
 }: ReaderClientProps) {
   const t = useTranslations('reader')
-  const searchParams = useSearchParams()
-  const highlightParagraph = searchParams.get('paragraph')
+  // Signed-in user and ?paragraph= are read in the browser: the page itself is
+  // a static page shared by every visitor (see page.tsx).
+  const { userId: authUserId } = useAuth()
+  const userId = authUserId ?? null
+  const [highlightParagraph, setHighlightParagraph] = useState<string | null>(null)
+  useEffect(() => {
+    setHighlightParagraph(new URLSearchParams(window.location.search).get('paragraph'))
+  }, [chapterId])
   const [fontSize, setFontSize] = useState<FontSize>(18)
   const [theme, setTheme] = useState<Theme>('sepia')
   const [settingsOpen, setSettingsOpen] = useState(false)

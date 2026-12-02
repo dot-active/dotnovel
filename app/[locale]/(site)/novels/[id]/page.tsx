@@ -1,18 +1,24 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { auth } from '@clerk/nextjs/server'
-import { cookies } from 'next/headers'
 import { Link } from '@/i18n/navigation'
-import { prisma } from '@/lib/prisma'
 import { getNovelDetail, getNovelMeta } from '@/lib/publicData'
+import AdultGate from '@/components/AdultGate'
 import { formatCount } from '@/lib/formatCount'
 import { SITE_URL } from '@/lib/site'
 import { routing } from '@/i18n/routing'
 import FavoriteButton from './_components/FavoriteButton'
 import VolumeAccordion from './_components/VolumeAccordion'
 import styles from './page.module.css'
+
+// Served as a static page (see the chapter page for the rules). Content edits
+// invalidate it immediately; the daily revalidation only refreshes the view and
+// favorite counters, which change without an invalidation.
+export const revalidate = 86400
+export function generateStaticParams() {
+  return []
+}
 
 const LOCALE_FLAGS: Record<string, string> = {
   'zh-CN': '🇨🇳',
@@ -99,27 +105,12 @@ export default async function NovelDetailPage({
   setRequestLocale(locale)
   const t = await getTranslations('novel')
   const tNav = await getTranslations('nav')
-  const { userId } = await auth()
-
-  const [detail, favoriteRecord] = await Promise.all([
-    getNovelDetail(id, locale),
-    userId
-      ? prisma.favorite.findUnique({
-          where: { userId_novelId: { userId, novelId: id } },
-        })
-      : null,
-  ])
+  const detail = await getNovelDetail(id, locale)
 
   if (!detail || detail.novel.translations.length === 0) notFound()
   const { novel, chapterLengths } = detail
 
   const tr = novel.translations[0]
-
-  const ageVerified = cookies().get('age_verified')?.value === '1'
-  if (novel.isAdult && !ageVerified) {
-    const returnUrl = encodeURIComponent(`/${locale}/novels/${id}`)
-    redirect(`/${locale}/onboarding?returnUrl=${returnUrl}`)
-  }
 
   const hasVolumes = novel.volumes.length > 0
 
@@ -133,7 +124,6 @@ export default async function NovelDetailPage({
     0
   )
   const firstChapter = allChapters[0]
-  const isFavorited = favoriteRecord !== null
   const isLive = novel.status === 'ONGOING'
 
   const jsonLd = {
@@ -148,7 +138,9 @@ export default async function NovelDetailPage({
     numberOfPages: allChapters.length,
   }
 
-  return (
+  const onboardingUrl = `/${locale}/onboarding?returnUrl=${encodeURIComponent(`/${locale}/novels/${id}`)}`
+
+  const content = (
     <div>
       <script
         type="application/ld+json"
@@ -223,7 +215,7 @@ export default async function NovelDetailPage({
                 {t('startReading')}
               </Link>
             )}
-            <FavoriteButton novelId={novel.id} initialFavorited={isFavorited} />
+            <FavoriteButton novelId={novel.id} />
           </div>
         </div>
 
@@ -287,6 +279,8 @@ export default async function NovelDetailPage({
       </section>
     </div>
   )
+
+  return novel.isAdult ? <AdultGate onboardingUrl={onboardingUrl}>{content}</AdultGate> : content
 
   function renderChapterRow(
     chapter: { id: string; createdAt: Date; translations: { title: string }[] },

@@ -186,7 +186,12 @@ export default function ParagraphComments({ chapterId, paragraphIndex, currentUs
   }
 
   useEffect(() => {
-    if (autoOpen || window.location.hash === `#para-${paragraphIndex}`) {
+    const linkedParagraph = new URLSearchParams(window.location.search).get('paragraph')
+    if (
+      autoOpen ||
+      linkedParagraph === String(paragraphIndex) ||
+      window.location.hash === `#para-${paragraphIndex}`
+    ) {
       loadComments()
       setOpen(true)
     }

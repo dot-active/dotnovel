@@ -35,8 +35,15 @@ export function invalidatePublicContent() {
   revalidateTag(PUBLIC_CONTENT_TAG)
 }
 
-export function invalidateCommentCounts() {
-  revalidateTag(COMMENT_COUNTS_TAG)
+const commentCountsTag = (chapterId: string) => `${COMMENT_COUNTS_TAG}:${chapterId}`
+
+/**
+ * Pass the chapter whose comments changed so only that chapter's pages are
+ * refreshed; chapter pages are cached as static pages, and flushing the shared
+ * tag would expire every one of them. Without an id, all counts are flushed.
+ */
+export function invalidateCommentCounts(chapterId?: string) {
+  revalidateTag(chapterId ? commentCountsTag(chapterId) : COMMENT_COUNTS_TAG)
 }
 
 // ── Home ──────────────────────────────────────────────────────────────────
@@ -350,17 +357,21 @@ export const getChapterPage = unstable_cache(
 )
 
 /** Top-level comment count per paragraph, keyed by paragraph index. */
-export const getChapterCommentCounts = unstable_cache(
-  async (chapterId: string) => {
-    const rows = await prisma.comment.groupBy({
-      by: ['paragraphIndex'],
-      where: { chapterId, isDeleted: false, parentId: null },
-      _count: { id: true },
-    })
-    const counts: Record<number, number> = {}
-    rows.forEach((c) => { counts[c.paragraphIndex] = c._count.id })
-    return counts
-  },
-  ['chapter-comment-counts'],
-  { tags: [COMMENT_COUNTS_TAG], revalidate: false }
-)
+export function getChapterCommentCounts(chapterId: string) {
+  // Built per call so the cache entry (and the page that renders it) carries a
+  // tag for this chapter as well as the shared one.
+  return unstable_cache(
+    async () => {
+      const rows = await prisma.comment.groupBy({
+        by: ['paragraphIndex'],
+        where: { chapterId, isDeleted: false, parentId: null },
+        _count: { id: true },
+      })
+      const counts: Record<number, number> = {}
+      rows.forEach((c) => { counts[c.paragraphIndex] = c._count.id })
+      return counts
+    },
+    ['chapter-comment-counts', chapterId],
+    { tags: [COMMENT_COUNTS_TAG, commentCountsTag(chapterId)], revalidate: false }
+  )()
+}

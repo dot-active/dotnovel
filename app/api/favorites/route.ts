@@ -2,6 +2,25 @@ import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+// Favorite state for the signed-in user; the novel page is static, so the
+// FavoriteButton asks for it from the browser.
+export async function GET(req: Request) {
+  const { userId } = await auth()
+  if (!userId) return NextResponse.json({ favorited: false })
+
+  const novelId = new URL(req.url).searchParams.get('novelId')
+  if (!novelId) return NextResponse.json({ error: 'novelId required' }, { status: 400 })
+
+  const favorite = await prisma.favorite.findUnique({
+    where: { userId_novelId: { userId, novelId } },
+    select: { userId: true },
+  })
+  return NextResponse.json(
+    { favorited: favorite !== null },
+    { headers: { 'Cache-Control': 'private, no-store' } }
+  )
+}
+
 export async function POST(req: Request) {
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

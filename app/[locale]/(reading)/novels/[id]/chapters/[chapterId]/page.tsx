@@ -1,12 +1,20 @@
 import type { Metadata } from 'next'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { cookies } from 'next/headers'
-import { auth } from '@clerk/nextjs/server'
 import { getChapterCommentCounts, getChapterMeta, getChapterPage } from '@/lib/publicData'
 import { SITE_URL } from '@/lib/site'
 import { routing } from '@/i18n/routing'
+import AdultGate from '@/components/AdultGate'
 import ReaderClient from './_components/ReaderClient'
+
+// Served as a static page: rendered on the first visit, then cached until an
+// in-app write invalidates its data (revalidateTag / revalidatePath). Nothing
+// here may read the request (cookies, headers, auth) — per-visitor state such
+// as the signed-in user and age verification is resolved in the browser.
+export const revalidate = false
+export function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({
   params: { locale, id, chapterId },
@@ -62,22 +70,13 @@ export default async function ChapterPage({
   setRequestLocale(locale)
   const t = await getTranslations('reader')
 
-  const [pageData, { userId }] = await Promise.all([
-    getChapterPage(id, chapterId, locale),
-    auth(),
-  ])
+  const pageData = await getChapterPage(id, chapterId, locale)
 
   if (!pageData) notFound()
   const { chapter, novelCards, prevChapter, nextChapter } = pageData
 
   const chTr = chapter.translations.find((tr) => tr.locale === locale)
   if (!chTr) notFound()
-
-  const ageVerified = cookies().get('age_verified')?.value === '1'
-  if (chapter.novel.isAdult && !ageVerified) {
-    const returnUrl = encodeURIComponent(`/${locale}/novels/${id}/chapters/${chapterId}`)
-    redirect(`/${locale}/onboarding?returnUrl=${returnUrl}`)
-  }
 
   const novelTitle =
     chapter.novel.translations.find((tr) => tr.locale === locale)?.title ?? chapter.novel.title
@@ -119,7 +118,11 @@ export default async function ChapterPage({
     position: chapter.order,
   }
 
-  return (
+  const onboardingUrl = `/${locale}/onboarding?returnUrl=${encodeURIComponent(
+    `/${locale}/novels/${id}/chapters/${chapterId}`
+  )}`
+
+  const content = (
     <>
       <script
         type="application/ld+json"
@@ -134,7 +137,6 @@ export default async function ChapterPage({
       chapterTitle={chTr.title}
       paragraphs={paragraphs}
       cards={cards}
-      userId={userId ?? null}
       prevChapter={
         prevChapter
           ? { id: prevChapter.id, title: prevChapter.translations[0]?.title ?? '' }
@@ -151,5 +153,11 @@ export default async function ChapterPage({
       tCatalog={t('catalog')}
       />
     </>
+  )
+
+  return chapter.novel.isAdult ? (
+    <AdultGate onboardingUrl={onboardingUrl}>{content}</AdultGate>
+  ) : (
+    content
   )
 }

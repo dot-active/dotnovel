@@ -1,20 +1,35 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth, SignInButton } from '@clerk/nextjs'
 import { useTranslations } from 'next-intl'
 import styles from './FavoriteButton.module.css'
 
 interface Props {
   novelId: string
-  initialFavorited: boolean
 }
 
-export default function FavoriteButton({ novelId, initialFavorited }: Props) {
+export default function FavoriteButton({ novelId }: Props) {
   const { isSignedIn } = useAuth()
   const t = useTranslations('novel')
-  const [favorited, setFavorited] = useState(initialFavorited)
+  const [favorited, setFavorited] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  // The novel page is a static page shared by every visitor, so the signed-in
+  // user's favorite state is fetched here rather than rendered on the server.
+  useEffect(() => {
+    if (!isSignedIn) return
+    let cancelled = false
+    fetch(`/api/favorites?novelId=${encodeURIComponent(novelId)}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { favorited: boolean } | null) => {
+        if (!cancelled && data) setFavorited(data.favorited)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [isSignedIn, novelId])
 
   async function toggle() {
     setLoading(true)

@@ -1,17 +1,6 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond } from 'next/font/google'
-import Script from 'next/script'
-import { getLocale } from 'next-intl/server'
 import { SITE_URL } from '@/lib/site'
 import './globals.css'
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
-  variable: '--font-cormorant',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,25 +20,10 @@ export const metadata: Metadata = {
   manifest: '/favicons/site.webmanifest',
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale()
-  return (
-    <html lang={locale} className={cormorant.variable}>
-      <body>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-7ZJJ3YS3JL"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-7ZJJ3YS3JL');
-          `}
-        </Script>
-        {children}
-      </body>
-    </html>
-  )
+// <html>/<body> live in app/[locale]/layout.tsx (and app/(auth)/layout.tsx),
+// where the locale is a route param. Reading it here with getLocale() would
+// read request headers and force every page into dynamic rendering, which
+// stopped novel and chapter pages from being cached as static pages.
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return children
 }
