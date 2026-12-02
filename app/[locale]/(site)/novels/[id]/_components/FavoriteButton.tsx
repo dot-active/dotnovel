@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth, SignInButton } from '@clerk/nextjs'
 import { useTranslations } from 'next-intl'
+import { FAVORITE_CHANGED_EVENT, type FavoriteChangedDetail } from './FavoriteCount'
 import styles from './FavoriteButton.module.css'
 
 interface Props {
@@ -39,7 +40,11 @@ export default function FavoriteButton({ novelId }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ novelId }),
       })
-      if (res.ok) setFavorited((prev) => !prev)
+      if (res.ok) {
+        const detail: FavoriteChangedDetail = { novelId, delta: favorited ? -1 : 1 }
+        window.dispatchEvent(new CustomEvent(FAVORITE_CHANGED_EVENT, { detail }))
+        setFavorited((prev) => !prev)
+      }
     } finally {
       setLoading(false)
     }

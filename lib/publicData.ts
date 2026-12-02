@@ -1,49 +1,60 @@
-import { unstable_cache, revalidateTag } from 'next/cache'
+import { cache } from 'react'
+import { unstable_cache, revalidatePath, revalidateTag } from 'next/cache'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { routing } from '@/i18n/routing'
 
 /**
- * Cached reads for the public (reader-facing) pages.
+ * Reads for the public (reader-facing) pages.
  *
- * Every page view and every crawler hit used to run its queries straight
- * against Neon, which keeps the compute from ever suspending. These readers
- * go through the Next data cache instead, so the database is only touched on
- * a cache miss.
+ * Novel and chapter pages are static pages (ISR): each is rendered once and
+ * served from Vercel's cache until a write invalidates it, so the database is
+ * only touched when a page is (re)generated. Their loaders below read the
+ * database directly — a second, per-instance data cache underneath could hand
+ * a regeneration stale data and freeze it into the page.
  *
- * Freshness: content entries (novel/chapter pages, categories, comment
- * counts) never expire on a timer — a crawler walking thousands of chapter
- * pages would otherwise wake the database again for every page whose entry
- * had lapsed. The home page and novel list, which sort by view count, refresh
- * at most daily (LIST_REVALIDATE_SECONDS). Writes made through the
- * app call invalidatePublicContent() / invalidateCommentCounts() so they show
- * up right away; the Trigger.dev tasks and the manual translation script flush
- * it through POST /api/revalidate (src/lib/notifyRevalidate.ts) when they
- * finish. If that is not configured, their writes only appear after the next
- * in-app write or deployment.
+ * The home page and novel list still render per request (they read the age
+ * verification cookie), so their loaders keep a data cache; it refreshes at
+ * most daily because the lists sort by view count.
  *
- * Cached values round-trip through JSON, so Date fields come back as strings.
+ * Writes made through the app call the invalidate* helpers below; the
+ * Trigger.dev tasks and the manual translation script do so through
+ * POST /api/revalidate (src/lib/notifyRevalidate.ts).
  */
 
 const LIST_REVALIDATE_SECONDS = 24 * 60 * 60
 const PUBLIC_CONTENT_TAG = 'public-content'
-const COMMENT_COUNTS_TAG = 'comment-counts'
 
 const contentCache = { tags: [PUBLIC_CONTENT_TAG], revalidate: false as const }
 const listCache = { tags: [PUBLIC_CONTENT_TAG], revalidate: LIST_REVALIDATE_SECONDS }
 
+const NOVEL_PAGE = '/[locale]/novels/[id]'
+const CHAPTER_PAGE = '/[locale]/novels/[id]/chapters/[chapterId]'
+
+/** Content changed somewhere: expire every novel and chapter page, and the lists. */
 export function invalidatePublicContent() {
   revalidateTag(PUBLIC_CONTENT_TAG)
+  revalidatePath(NOVEL_PAGE, 'page')
+  revalidatePath(CHAPTER_PAGE, 'page')
 }
 
-const commentCountsTag = (chapterId: string) => `${COMMENT_COUNTS_TAG}:${chapterId}`
+/** One novel's counters changed (e.g. favorites): expire just its pages. */
+export function invalidateNovelPages(novelId: string) {
+  for (const locale of routing.locales) revalidatePath(`/${locale}/novels/${novelId}`)
+}
 
 /**
- * Pass the chapter whose comments changed so only that chapter's pages are
- * refreshed; chapter pages are cached as static pages, and flushing the shared
- * tag would expire every one of them. Without an id, all counts are flushed.
+ * Comments changed. With a chapter, expire only that chapter's pages; without
+ * one (admin bulk actions), expire every chapter page.
  */
-export function invalidateCommentCounts(chapterId?: string) {
-  revalidateTag(chapterId ? commentCountsTag(chapterId) : COMMENT_COUNTS_TAG)
+export function invalidateCommentCounts(target?: { novelId: string; chapterId: string }) {
+  if (!target) {
+    revalidatePath(CHAPTER_PAGE, 'page')
+    return
+  }
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}/novels/${target.novelId}/chapters/${target.chapterId}`)
+  }
 }
 
 // ── Home ──────────────────────────────────────────────────────────────────
@@ -176,7 +187,7 @@ export const getCategories = unstable_cache(
 
 // ── Novel detail ──────────────────────────────────────────────────────────
 
-export const getNovelMeta = unstable_cache(
+export const getNovelMeta = cache(
   async (id: string, locale: string) => {
     const [translation, publishedLocales, novel] = await Promise.all([
       prisma.novelTranslation.findFirst({
@@ -196,12 +207,10 @@ export const getNovelMeta = unstable_cache(
       prisma.novel.findUnique({ where: { id }, select: { coverUrl: true } }),
     ])
     return { translation, publishedLocales, coverUrl: novel?.coverUrl ?? null }
-  },
-  ['novel-meta'],
-  contentCache
+  }
 )
 
-export const getNovelDetail = unstable_cache(
+export const getNovelDetail = cache(
   async (id: string, locale: string) => {
     const novel = await prisma.novel.findFirst({
       where: { id, publishStatus: 'published' },
@@ -250,14 +259,12 @@ export const getNovelDetail = unstable_cache(
     for (const r of lengthRows) chapterLengths[r.chapterId] = Number(r.len)
 
     return { novel, chapterLengths }
-  },
-  ['novel-detail'],
-  contentCache
+  }
 )
 
 // ── Chapter reader ────────────────────────────────────────────────────────
 
-export const getChapterMeta = unstable_cache(
+export const getChapterMeta = cache(
   async (id: string, chapterId: string, locale: string) => {
     const [translation, chapterTr, chapterLocales] = await Promise.all([
       prisma.novelTranslation.findFirst({
@@ -281,12 +288,10 @@ export const getChapterMeta = unstable_cache(
       }),
     ])
     return { translation, chapterTr, chapterLocales }
-  },
-  ['chapter-meta'],
-  contentCache
+  }
 )
 
-export const getChapterPage = unstable_cache(
+export const getChapterPage = cache(
   async (id: string, chapterId: string, locale: string) => {
     const chapter = await prisma.chapter.findFirst({
       where: { id: chapterId, novelId: id },
@@ -339,39 +344,18 @@ export const getChapterPage = unstable_cache(
       }),
     ])
 
-    // The reader only shows this locale's text; the other translations are
-    // needed just for the language switcher (locale + title). Dropping their
-    // content keeps each cache entry ~1/6 the size — entries holding every
-    // translation's full text overflowed the Data Cache and got evicted.
-    const slimChapter = {
-      ...chapter,
-      translations: chapter.translations.map((tr) =>
-        tr.locale === locale ? tr : { ...tr, content: '' }
-      ),
-    }
-
-    return { chapter: slimChapter, novelCards, prevChapter, nextChapter }
-  },
-  ['chapter-page'],
-  contentCache
+    return { chapter, novelCards, prevChapter, nextChapter }
+  }
 )
 
 /** Top-level comment count per paragraph, keyed by paragraph index. */
-export function getChapterCommentCounts(chapterId: string) {
-  // Built per call so the cache entry (and the page that renders it) carries a
-  // tag for this chapter as well as the shared one.
-  return unstable_cache(
-    async () => {
-      const rows = await prisma.comment.groupBy({
-        by: ['paragraphIndex'],
-        where: { chapterId, isDeleted: false, parentId: null },
-        _count: { id: true },
-      })
-      const counts: Record<number, number> = {}
-      rows.forEach((c) => { counts[c.paragraphIndex] = c._count.id })
-      return counts
-    },
-    ['chapter-comment-counts', chapterId],
-    { tags: [COMMENT_COUNTS_TAG, commentCountsTag(chapterId)], revalidate: false }
-  )()
-}
+export const getChapterCommentCounts = cache(async (chapterId: string) => {
+  const rows = await prisma.comment.groupBy({
+    by: ['paragraphIndex'],
+    where: { chapterId, isDeleted: false, parentId: null },
+    _count: { id: true },
+  })
+  const counts: Record<number, number> = {}
+  rows.forEach((c) => { counts[c.paragraphIndex] = c._count.id })
+  return counts
+})

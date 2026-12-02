@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { invalidateNovelPages } from '@/lib/publicData'
 
 // Favorite state for the signed-in user; the novel page is static, so the
 // FavoriteButton asks for it from the browser.
@@ -36,6 +37,7 @@ export async function POST(req: Request) {
         data: { favoriteCount: { increment: 1 } },
       }),
     ])
+    invalidateNovelPages(novelId)
     return NextResponse.json(favorite)
   } catch {
     return NextResponse.json({ error: 'Already favorited' }, { status: 409 })
@@ -56,6 +58,7 @@ export async function DELETE(req: Request) {
       where: { id: novelId },
       data: { favoriteCount: { decrement: 1 } },
     })
+    invalidateNovelPages(novelId)
   }
 
   return NextResponse.json({ success: true })

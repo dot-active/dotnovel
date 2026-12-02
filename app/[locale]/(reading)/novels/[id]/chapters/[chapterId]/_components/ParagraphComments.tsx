@@ -64,6 +64,22 @@ interface CommentNodeProps {
   onDeleted: (id: string) => void
 }
 
+/**
+ * Deleted comments are soft-deleted so their replies keep their context.
+ * Drop a deleted comment once nothing visible hangs under it; keep the
+ * "deleted" placeholder only when it still has replies.
+ */
+function pruneDeleted(list: CommentData[]): CommentData[] {
+  return list
+    .map((c) => ({ ...c, replies: pruneDeleted(c.replies) }))
+    .filter((c) => !c.isDeleted || c.replies.length > 0)
+}
+
+/** Same rule as the server-side paragraph count: live top-level comments. */
+function countVisible(list: CommentData[]): number {
+  return list.filter((c) => !c.isDeleted).length
+}
+
 function CommentNode({ comment, depth, currentUserId, chapterId, paragraphIndex, onReply, onDeleted }: CommentNodeProps) {
   const t = useTranslations('reader.comments')
   const locale = useLocale()
@@ -180,8 +196,9 @@ export default function ParagraphComments({ chapterId, paragraphIndex, currentUs
     setLoading(true)
     const res = await fetch(`/api/comments?chapterId=${chapterId}&paragraphIndex=${paragraphIndex}`)
     const data: CommentData[] = await res.json()
-    setComments(data)
-    setCount(data.length)
+    const visible = pruneDeleted(data)
+    setComments(visible)
+    setCount(countVisible(visible))
     setLoading(false)
   }
 
@@ -216,7 +233,10 @@ export default function ParagraphComments({ chapterId, paragraphIndex, currentUs
         return { ...c, replies: markDeleted(c.replies) }
       })
     }
-    setComments((prev) => markDeleted(prev))
+    // Only top-level comments are counted (same as the server-side count).
+    const wasCountedTopLevel = comments.some((c) => c.id === id && !c.isDeleted)
+    setComments((prev) => pruneDeleted(markDeleted(prev)))
+    if (wasCountedTopLevel) setCount((prev) => Math.max(0, prev - 1))
   }
 
   async function handleSubmit() {

@@ -9,6 +9,7 @@ import { formatCount } from '@/lib/formatCount'
 import { SITE_URL } from '@/lib/site'
 import { routing } from '@/i18n/routing'
 import FavoriteButton from './_components/FavoriteButton'
+import FavoriteCount from './_components/FavoriteCount'
 import VolumeAccordion from './_components/VolumeAccordion'
 import styles from './page.module.css'
 
@@ -235,7 +236,9 @@ export default async function NovelDetailPage({
               <div className={styles.statL}>{t('views')}</div>
             </div>
             <div className={styles.stat}>
-              <div className={styles.statN}>{formatCount(novel.favoriteCount)}</div>
+              <div className={styles.statN}>
+                <FavoriteCount novelId={novel.id} initial={novel.favoriteCount} />
+              </div>
               <div className={styles.statL}>{t('favoritesLabel')}</div>
             </div>
           </div>

@@ -12,7 +12,7 @@ export async function DELETE(
 
   const comment = await prisma.comment.findUnique({
     where: { id: params.id },
-    include: { chapter: { select: { novel: { select: { authorId: true } } } } },
+    include: { chapter: { select: { novelId: true, novel: { select: { authorId: true } } } } },
   })
   if (!comment) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
@@ -30,6 +30,6 @@ export async function DELETE(
     data: { isDeleted: true },
   })
 
-  invalidateCommentCounts(comment.chapterId)
+  invalidateCommentCounts({ novelId: comment.chapter.novelId, chapterId: comment.chapterId })
   return NextResponse.json({ success: true })
 }

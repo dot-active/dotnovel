@@ -95,6 +95,6 @@ export async function POST(req: Request) {
     select: publicCommentFields,
   })
 
-  invalidateCommentCounts(chapterId)
+  invalidateCommentCounts({ novelId: chapter.novelId, chapterId })
   return NextResponse.json(comment, { status: 201 })
 }
