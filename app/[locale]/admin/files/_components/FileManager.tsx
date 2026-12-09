@@ -210,107 +210,76 @@ export default function FileManager() {
       {notice && <p className={styles.notice}>{notice}</p>}
 
       <div className={styles.layout}>
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th className={styles.colCheck}>
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={() =>
-                      setSelected(allSelected ? new Set() : new Set(files.map((f) => f.key)))
-                    }
-                  />
-                </th>
-                <th>名称</th>
-                <th>大小</th>
-                <th>修改时间</th>
-                <th>引用</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {prefix && (
-                <tr>
-                  <td />
-                  <td colSpan={5}>
-                    <button
-                      className={styles.folderLink}
-                      onClick={() => goTo(crumbs.slice(0, -1).map((c) => c + '/').join(''))}
-                    >
-                      ↑ 上一级
-                    </button>
-                  </td>
-                </tr>
-              )}
-              {folders.map((f) => (
-                <tr key={f}>
-                  <td />
-                  <td colSpan={5}>
-                    <button className={styles.folderLink} onClick={() => goTo(f)}>
-                      📁 {f.slice(prefix.length)}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {files.map((f) => (
-                <tr key={f.key} className={preview?.key === f.key ? styles.rowActive : undefined}>
-                  <td className={styles.colCheck}>
-                    <input type="checkbox" checked={selected.has(f.key)} onChange={() => toggle(f.key)} />
-                  </td>
-                  <td>
-                    <button className={styles.fileName} onClick={() => setPreview(f)} title={f.key}>
-                      {IMAGE_EXT.test(f.name) && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={f.url} alt="" className={styles.thumb} loading="lazy" />
-                      )}
-                      <span>{f.name}</span>
-                    </button>
-                  </td>
-                  <td className={styles.nowrap}>{formatSize(f.size)}</td>
-                  <td className={styles.nowrap}>{formatDate(f.lastModified)}</td>
-                  <td>
-                    {f.usedBy.length > 0 ? (
-                      <span className="admin-status admin-status--success" title={f.usedBy.join('\n')}>
-                        使用中（{f.usedBy.length}）
-                      </span>
-                    ) : (
-                      <span className="admin-status admin-status--muted">未引用</span>
-                    )}
-                  </td>
-                  <td className={styles.nowrap}>
-                    <a href={f.url} target="_blank" rel="noreferrer" className="admin-btn">打开</a>{' '}
-                    <button className="admin-btn admin-btn--danger" disabled={busy} onClick={() => remove([f.key])}>
-                      删除
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {!loading && folders.length === 0 && files.length === 0 && (
-                <tr>
-                  <td colSpan={6} className={styles.empty}>此目录为空</td>
-                </tr>
-              )}
-              {loading && (
-                <tr>
-                  <td colSpan={6} className={styles.empty}>加载中…</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        <div>
+          {files.length > 0 && (
+            <label className={styles.selectAll}>
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={() => setSelected(allSelected ? new Set() : new Set(files.map((f) => f.key)))}
+              />
+              全选
+            </label>
+          )}
+
+          <div className={styles.grid}>
+            {prefix && (
+              <button
+                className={styles.folderTile}
+                onClick={() => goTo(crumbs.slice(0, -1).map((c) => c + '/').join(''))}
+              >
+                <span className={styles.folderIcon}>↑</span>
+                <span className={styles.tileName}>上一级</span>
+              </button>
+            )}
+            {folders.map((f) => (
+              <button key={f} className={styles.folderTile} onClick={() => goTo(f)} title={f}>
+                <span className={styles.folderIcon}>📁</span>
+                <span className={styles.tileName}>{f.slice(prefix.length).replace(/\/$/, '')}</span>
+              </button>
+            ))}
+            {files.map((f) => (
+              <div
+                key={f.key}
+                className={`${styles.tile} ${selected.has(f.key) ? styles.tileSelected : ''} ${
+                  preview?.key === f.key ? styles.tileActive : ''
+                }`}
+              >
+                <button className={styles.thumbBtn} onClick={() => setPreview(f)} title={f.key}>
+                  {IMAGE_EXT.test(f.name) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={f.url} alt={f.name} className={styles.tileImg} loading="lazy" />
+                  ) : (
+                    <span className={styles.fileIcon}>{f.name.split('.').pop()?.toUpperCase() || 'FILE'}</span>
+                  )}
+                </button>
+                <label className={styles.tileFooter}>
+                  <input type="checkbox" checked={selected.has(f.key)} onChange={() => toggle(f.key)} />
+                  <span className={styles.tileName} title={f.name}>{f.name}</span>
+                </label>
+              </div>
+            ))}
+          </div>
+
+          {!loading && folders.length === 0 && files.length === 0 && (
+            <p className={styles.empty}>此目录为空</p>
+          )}
+          {loading && <p className={styles.empty}>加载中…</p>}
           {nextCursor && !loading && (
             <button className={`admin-btn ${styles.more}`} onClick={() => load(prefix, nextCursor)}>
               加载更多
             </button>
           )}
         </div>
-
         {preview && (
           <aside className={styles.preview}>
             <div className={styles.previewHead}>
               <strong>预览</strong>
-              <button className="admin-btn admin-btn--cancel" onClick={() => setPreview(null)}>关闭</button>
+              <span className={styles.previewActions}>
+                <a href={preview.url} target="_blank" rel="noreferrer" className="admin-btn">打开</a>
+                <button className="admin-btn admin-btn--danger" disabled={busy} onClick={() => remove([preview.key])}>删除</button>
+                <button className="admin-btn admin-btn--cancel" onClick={() => setPreview(null)}>关闭</button>
+              </span>
             </div>
             {IMAGE_EXT.test(preview.name) ? (
               // eslint-disable-next-line @next/next/no-img-element
