@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getAuthRole } from '@/lib/auth'
 import { invalidatePublicContent } from '@/lib/publicData'
+import { collectNovelImageKeys, deleteImagesIfUnused } from '@/lib/novelAssets'
 
 async function assertAdmin() {
   const { userId, isAdmin } = await getAuthRole()
@@ -33,10 +34,15 @@ export async function deleteNovelAdmin(formData: FormData) {
   await assertAdmin()
   const novelId = formData.get('novelId') as string
 
+  const imageKeys = await collectNovelImageKeys(novelId)
+
   // Use a transaction; cascade deletes handle all related records automatically
   await prisma.$transaction(async (tx) => {
     await tx.novel.delete({ where: { id: novelId } })
   })
+
+  // Cover and card images live in R2, outside the cascade.
+  await deleteImagesIfUnused(imageKeys)
 
   invalidatePublicContent()
   revalidatePath('/', 'layout')

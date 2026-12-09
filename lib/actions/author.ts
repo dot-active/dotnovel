@@ -9,6 +9,7 @@ import { tasks } from '@trigger.dev/sdk/v3'
 import type { translateChapter } from '@/src/trigger/translateChapter'
 import type { translateNovel } from '@/src/trigger/translateNovel'
 import { invalidatePublicContent } from '@/lib/publicData'
+import { collectNovelImageKeys, deleteImagesIfUnused } from '@/lib/novelAssets'
 import { isSupportedLocale } from '@/i18n/routing'
 
 // Chapter.order is only unique per-novel, not per-volume, and deleting a
@@ -369,7 +370,10 @@ export async function deleteNovel(formData: FormData) {
   const novel = await prisma.novel.findFirst({ where: { id: novelId, authorId: userId } })
   if (!novel) throw new Error('Novel not found or not authorized')
 
+  const imageKeys = await collectNovelImageKeys(novelId)
   await prisma.novel.delete({ where: { id: novelId } })
+  // Cover and card images live in R2, outside the cascade.
+  await deleteImagesIfUnused(imageKeys)
 
   invalidatePublicContent()
   revalidatePath(`/${locale}/author/dashboard`)
