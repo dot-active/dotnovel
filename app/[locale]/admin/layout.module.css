@@ -95,3 +95,27 @@
   font-size: 0.9375rem;
   color: var(--color-accent);
 }
+
+.cacheBtn {
+  font-size: 0.8125rem;
+  font-family: inherit;
+  padding: 5px 12px;
+  margin-right: 8px;
+  color: #e2e2f0;
+  background: #2a2a3e;
+  border: 1px solid #3a3a52;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.cacheBtn:hover:not(:disabled) {
+  background: #34344a;
+  border-color: #a78bfa;
+}
+
+.cacheBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

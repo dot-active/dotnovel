@@ -1,6 +1,7 @@
 import { setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { getAuthRole } from '@/lib/auth'
+import ClearCacheButton from './_components/ClearCacheButton'
 import styles from './layout.module.css'
 
 export default async function AdminLayout({
@@ -36,6 +37,7 @@ export default async function AdminLayout({
           <Link href="/admin/comments" className={styles.link}>评论</Link>
           <Link href="/admin/files" className={styles.link}>文件</Link>
         </div>
+        <ClearCacheButton />
         <Link href="/" className={styles.backLink}>← 返回首页</Link>
       </nav>
       <main className={styles.main}>{children}</main>

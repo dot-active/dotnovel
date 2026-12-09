@@ -146,3 +146,17 @@ export async function deleteCategory(formData: FormData) {
   invalidatePublicContent()
   revalidatePath('/[locale]/admin/categories')
 }
+
+// ── Cache ───────────────────────────────────────────────────────────────────
+
+/**
+ * Flush every cached public page and data query. Needed after content is
+ * changed outside the app (direct DB edits, scripts), which skips the
+ * per-write invalidation.
+ */
+export async function clearAllCaches() {
+  await assertAdmin()
+  invalidatePublicContent()
+  revalidatePath('/', 'layout')
+  return { clearedAt: new Date().toISOString() }
+}
