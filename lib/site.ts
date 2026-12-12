@@ -1,8 +1,21 @@
 import { routing } from '@/i18n/routing'
 
+// Production origin. novelphere.com 308-redirects to www, so www is canonical.
+const PRODUCTION_URL = 'https://www.novelphere.com'
+
 // Canonical site origin, no trailing slash. Used for metadataBase, sitemap,
 // robots.txt, canonical URLs, and OG/Twitter absolute URLs.
-export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+// Order: NEXT_PUBLIC_APP_URL if set; otherwise the production domain on any
+// Vercel production build (so a missing env var can never publish localhost
+// URLs to search engines); otherwise localhost for local development.
+function resolveSiteUrl(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_APP_URL?.trim()
+  if (fromEnv) return fromEnv.replace(/\/$/, '')
+  if (process.env.VERCEL_ENV === 'production') return PRODUCTION_URL
+  return 'http://localhost:3000'
+}
+
+export const SITE_URL = resolveSiteUrl()
 
 // Builds a canonical URL + per-locale hreflang alternates for a page that
 // exists at the same path under every locale prefix.
