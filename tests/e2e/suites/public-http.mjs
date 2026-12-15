@@ -265,7 +265,9 @@ export async function publicHttp(ctx) {
     }
     const bad = []
     for (const h of [...links].slice(0, 80)) {
-      const r = await req(h)
+      // Browser-style Accept: Clerk answers protected pages with a sign-in
+      // redirect for document requests but a 404 for anything else.
+      const r = await req(h, { headers: { accept: 'text/html' } })
       if (r.status === 404 || r.status >= 500) bad.push(`${h} → ${r.status}`)
     }
     assert(bad.length === 0, `broken links: ${bad.join(', ')}`)
