@@ -1,22 +1,30 @@
 # 项目进度 · NovelPhere (dotnovel)
 
-> 每次修改后更新这个文件：先改「下一步」，再在「变更记录」顶部加一条。
-> 在 VS Code 里按 `Ctrl+Shift+V`（Mac：`Cmd+Shift+V`）可以预览，待办会显示成勾选框。
-> 更细的改动用 `git log` 查看，或在 VS Code 左侧「源代码管理 → 图形」里看。
-
 _最后更新：2026-12-15_
 
-## 下一步
+## 记录规则（必须遵守）
 
-- [ ] **把生产环境的 Clerk 换成正式实例**：线上现在用的是开发实例 `mighty-foal-94.clerk.accounts.dev`（`sk_test_` 密钥），有用量上限，不适合真实用户。到 Clerk 后台创建 Production 实例，在 Vercel 的 Production 环境变量里换上 `pk_live_` / `sk_live_`。
-- [ ] **准备完整测试（读者 / 作者 / 管理员流程）**
-  - [x] 已建好 Neon 测试分支 `e2e-test`（`br-royal-pond-apyuxnyp`，2026-12-15 从 production 复制）
-  - [ ] 在 Neon 控制台把 `e2e-test` 的 Pooled 连接串填进 `.env.local` 的 `DATABASE_URL`，非 Pooled 的填进 `DIRECT_URL`
-  - [ ] 在 Clerk 新建一个**单独的测试应用**，把它的 `pk_test_` / `sk_test_` 填进 `.env.local`（不要用生产那套）
+1. **每次改动都要记录。** 不管是功能、修复、配置还是基础设施（例如新建 Neon 分支、改环境变量），都要在下面「变更记录」的**最上面**加一条，写清楚：日期、改了什么、为什么改、PR 编号（如果有）。改动和这份记录放在**同一个提交**里。
+2. **没做完的事一律写进「未完成 / 待办」。** 做了一半、发现了但还没处理、需要我（仓库主人）亲自操作的事（比如去后台换密钥），都要写进去，并注明是哪天加的。
+3. **做完了就打勾，不要删掉。** 把 `- [ ]` 改成 `- [x]`，并在后面写完成日期。完成满一个月的条目可以挪进「变更记录」。
+4. **每次更新都要改上面的「最后更新」日期。**
+
+> 查看方法：`git pull` 之后，在 VS Code 打开本文件，按 `Ctrl+Shift+V`（Mac：`Cmd+Shift+V`）预览，待办会显示成勾选框。
+> 更细的代码改动可以用 `git log` 查看，或者看 VS Code 左侧「源代码管理 → 图形」。
+
+## 未完成 / 待办
+
+> 没做完的都在这里。每次打开先看这一节。
+
+- [ ] **把生产环境的 Clerk 换成正式实例**（2026-12-15 加入，需要你操作）：线上现在用的是开发实例 `mighty-foal-94.clerk.accounts.dev`（`sk_test_` 密钥），有用量上限，不适合真实用户。到 Clerk 后台创建 Production 实例，在 Vercel 的 Production 环境变量里换上 `pk_live_` / `sk_live_`。
+- [ ] **准备完整测试（读者 / 作者 / 管理员流程）**（2026-12-15 加入）
+  - [x] 建好 Neon 测试分支 `e2e-test`（`br-royal-pond-apyuxnyp`，从 production 复制）— 2026-12-15 完成
+  - [ ] （需要你操作）在 Neon 控制台把 `e2e-test` 的 Pooled 连接串填进 `.env.local` 的 `DATABASE_URL`，非 Pooled 的填进 `DIRECT_URL`
+  - [ ] （需要你操作）在 Clerk 新建一个**单独的测试应用**，把它的 `pk_test_` / `sk_test_` 填进 `.env.local`（不要用生产那套）
   - [ ] 运行 `npm run build && npm start`，然后在另一个终端运行 `npm run test:e2e:full`，看报告 `tests/e2e/artifacts/report.md`
-- [ ] **核实疑似 bug**：创建小说时打开的 18+ 开关好像没有保存（`lib/actions/author.ts` 的 `createNovel` 没有读取 `isAdult`）。完整测试里的 AUT-12 会验证这一点。
-- [ ] （可选）让测试能直接跑在 Vercel 预览站上：开启 Vercel 的 "Protection Bypass for Automation"，测试脚本带上它的 header；预览环境的 `DATABASE_URL` 指向测试分支。
-- [ ] （可选）测试做完后，如果不再需要，可以删除 Neon 分支 `e2e-test`。
+- [ ] **核实疑似 bug**（2026-12-15 加入）：创建小说时打开的 18+ 开关好像没有保存（`lib/actions/author.ts` 的 `createNovel` 没有读取 `isAdult`）。完整测试里的 AUT-12 会验证这一点。
+- [ ] （可选，2026-12-15 加入）让测试能直接跑在 Vercel 预览站上：开启 Vercel 的 "Protection Bypass for Automation"，测试脚本带上它的 header；预览环境的 `DATABASE_URL` 指向测试分支。
+- [ ] （可选，2026-12-15 加入）测试做完后，如果不再需要，可以删除 Neon 分支 `e2e-test`。
 
 ## 常用命令
 
@@ -29,11 +37,12 @@ _最后更新：2026-12-15_
 
 ## 已知问题
 
-- 暂无已确认未修复的问题（疑似 bug 见上面「下一步」）。
+- 暂无已确认未修复的问题（疑似 bug 见上面「未完成 / 待办」）。
 
 ## 变更记录
 
 ### 2026-12-15
+- 新增本文件 `PROGRESS.md`，并在 `CLAUDE.md` 里要求每次改动都更新它。
 - **新增全站 E2E 测试和 `test-site` skill**（#17）：从源码自动列出 104 个功能点（页面 / API / server action / 中间件），每个都有测试覆盖。分只读模式和完整模式。
 - **修复：未登录也能打开 `/comments`、`/admin/*`**（#17）：`middleware.ts` 里的 `auth.protect()` 少了 `await`，中间件保护一直没生效。现在未登录访问会跳到登录页。
 - **修复：`/novels?page=abc` 返回 500**（#17）：非数字页码现在回退到第 1 页。新建章节页的 `?order=` 也做了同样处理。
