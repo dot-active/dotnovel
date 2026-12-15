@@ -22,7 +22,8 @@ _最后更新：2026-12-15_
   - [ ] （需要你操作）在 Neon 控制台把 `e2e-test` 的 Pooled 连接串填进 `.env.local` 的 `DATABASE_URL`，非 Pooled 的填进 `DIRECT_URL`
   - [ ] （需要你操作）在 Clerk 新建一个**单独的测试应用**，把它的 `pk_test_` / `sk_test_` 填进 `.env.local`（不要用生产那套）
   - [ ] 运行 `npm run build && npm start`，然后在另一个终端运行 `npm run test:e2e:full`，看报告 `tests/e2e/artifacts/report.md`
-- [ ] **核实疑似 bug**（2026-12-15 加入）：创建小说时打开的 18+ 开关好像没有保存（`lib/actions/author.ts` 的 `createNovel` 没有读取 `isAdult`）。完整测试里的 AUT-12 会验证这一点。
+- [x] **核实疑似 bug**（2026-12-15 加入）：创建小说时打开的 18+ 开关好像没有保存（`lib/actions/author.ts` 的 `createNovel` 没有读取 `isAdult`）。— 2026-12-15 已确认并修复；完整测试跑通 AUT-12 后可再确认一次。
+- [ ] **检查修复前创建的 18+ 小说**（2026-12-15 加入，需要你决定）：修复前创建时打开了 18+ 开关的小说，数据库里都存成了非 18+，没有年龄验证。需要逐本确认后在编辑页重新打开开关（管理后台「小说」列表能看到 18+ 标记）。
 - [ ] （可选，2026-12-15 加入）让测试能直接跑在 Vercel 预览站上：开启 Vercel 的 "Protection Bypass for Automation"，测试脚本带上它的 header；预览环境的 `DATABASE_URL` 指向测试分支。
 - [ ] （可选，2026-12-15 加入）测试做完后，如果不再需要，可以删除 Neon 分支 `e2e-test`。
 
@@ -37,11 +38,12 @@ _最后更新：2026-12-15_
 
 ## 已知问题
 
-- 暂无已确认未修复的问题（疑似 bug 见上面「未完成 / 待办」）。
+- 修复前创建的小说可能漏了 18+ 标记（见上面「未完成 / 待办」）。
 
 ## 变更记录
 
 ### 2026-12-15
+- **修复：创建小说时 18+ 开关不保存**：`createNovel` 现在读取表单里的 `isAdult` 并写入数据库。以前一律存成非 18+，这些小说就绕过了年龄验证。
 - 新增本文件 `PROGRESS.md`，并在 `CLAUDE.md` 里要求每次改动都更新它。
 - **新增全站 E2E 测试和 `test-site` skill**（#17）：从源码自动列出 104 个功能点（页面 / API / server action / 中间件），每个都有测试覆盖。分只读模式和完整模式。
 - **修复：未登录也能打开 `/comments`、`/admin/*`**（#17）：`middleware.ts` 里的 `auth.protect()` 少了 `await`，中间件保护一直没生效。现在未登录访问会跳到登录页。

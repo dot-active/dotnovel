@@ -36,6 +36,7 @@ export async function createNovel(formData: FormData) {
   const sourceLocale = formData.get('sourceLocale') as string
   const coverUrl = (formData.get('coverUrl') as string) || null
   const locale = formData.get('locale') as string
+  const isAdult = formData.get('isAdult') === 'true'
 
   if (!title?.trim() || !description?.trim() || !sourceLocale) {
     throw new Error('Required fields missing')
@@ -56,6 +57,7 @@ export async function createNovel(formData: FormData) {
       sourceLocale,
       publishStatus: 'published',
       coverUrl,
+      isAdult,
     },
   })
 
