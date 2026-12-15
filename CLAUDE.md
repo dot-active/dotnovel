@@ -1,3 +1,13 @@
+# Project progress log
+
+After every change you make in this repo (feature, fix, config, infra such as a new Neon branch), update `PROGRESS.md` in the same commit:
+1. Add an entry at the top of 「变更记录」 under today's date (what changed and why, with the PR number when there is one).
+2. Update 「下一步」: tick finished items, add new follow-ups, and remove items that no longer apply.
+3. Update 「已知问题」 when you find or fix a bug.
+4. Update the 「最后更新」 date.
+
+Write it in Chinese, for the repo owner who reads it in VS Code after `git pull`.
+
 <!-- TRIGGER.DEV basic START -->
 # Trigger.dev Basic Tasks (v4)
 
