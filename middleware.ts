@@ -43,7 +43,9 @@ const handler = clerkMiddleware(async (auth, req) => {
     }
   }
 
-  if (isProtectedRoute(req)) auth.protect()
+  // auth.protect() is async in Clerk v6: without await its redirect is lost
+  // and the protected page renders for signed-out visitors.
+  if (isProtectedRoute(req)) await auth.protect()
 
   // Skip locale routing for API routes and the well-known root-level files
   // (app/sitemap.ts, app/robots.ts) — these must be served at their exact

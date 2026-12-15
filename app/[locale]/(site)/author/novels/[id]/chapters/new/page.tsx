@@ -45,10 +45,8 @@ export default async function NewChapterPage({
   // renumbers the ones after it — basing the suggestion on the highest
   // existing order (not the chapter count) keeps it collision-free even
   // after deletions leave gaps.
-  const nextOrder =
-    searchParams.order != null
-      ? parseInt(searchParams.order, 10)
-      : (maxOrder._max.order ?? 0) + 1
+  const requestedOrder = searchParams.order != null ? parseInt(searchParams.order, 10) : NaN
+  const nextOrder = Number.isNaN(requestedOrder) ? (maxOrder._max.order ?? 0) + 1 : requestedOrder
 
   const novelTitle = novel.translations[0]?.title ?? novel.title
 

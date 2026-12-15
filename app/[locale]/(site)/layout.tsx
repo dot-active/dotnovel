@@ -24,7 +24,7 @@ export default async function SiteLayout({
           <nav className="site-footer__nav">
             <Link href="/about">{tf('about')}</Link>
             <Link href="/terms">{tf('terms')}</Link>
-            <Link href="/contact">{tf('contact')}</Link>
+            <Link href="/about#contact">{tf('contact')}</Link>
           </nav>
         </div>
       </footer>

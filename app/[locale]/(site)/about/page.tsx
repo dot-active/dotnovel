@@ -54,7 +54,7 @@ export default async function AboutPage({
         </section>
       </div>
 
-      <section className={styles.section}>
+      <section id="contact" className={styles.section}>
         <h2 className={styles.sectionTitle}>{t('contactTitle')}</h2>
         <p className={styles.para}>{t('contactPara')}</p>
         <a href={`mailto:${t('contactEmail')}`} className={styles.contactEmail}>
