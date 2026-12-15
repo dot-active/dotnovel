@@ -34,8 +34,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# claude code local settings
-.claude/
+# claude code local settings — but keep project skills in the repo
+.claude/*
+!.claude/skills/
+
+# e2e test output (screenshots, reports)
+/tests/e2e/artifacts/
 
 .trigger
 
