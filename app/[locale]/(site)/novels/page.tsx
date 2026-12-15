@@ -78,7 +78,8 @@ export default async function NovelsPage({
   const categoryParam = searchParams.category ?? ''
   const selectedCategories = categoryParam ? categoryParam.split(',').filter(Boolean) : []
   const sort = searchParams.sort ?? ''
-  const page = Math.max(1, parseInt(searchParams.page ?? '1', 10))
+  // `|| 1` — a non-numeric ?page= gives NaN, which would reach Prisma's skip and 500.
+  const page = Math.max(1, parseInt(searchParams.page ?? '1', 10) || 1)
 
   const [{ novels, total }, categories] = await Promise.all([
     getNovelList({
