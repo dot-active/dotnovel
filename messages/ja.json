@@ -460,5 +460,16 @@
     "daysAgo": "{n}日前",
     "anonymous": "匿名",
     "anonymousUser": "匿名ユーザー"
+  },
+  "ageGate": {
+    "title": "この作品には成人向けの内容が含まれます",
+    "desc": "18歳以上であることを確認してからお読みください。",
+    "confirm": "18歳以上です。読み進める",
+    "leave": "ホームに戻る"
+  },
+  "chapterEnd": {
+    "prompt": "この物語が気に入ったら、お気に入りに追加して続きを追いましょう。",
+    "favorite": "お気に入りに追加",
+    "youtube": "YouTubeオーディオブック"
   }
 }

@@ -1,0 +1,8 @@
+.page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.card { max-width: 420px; width: 100%; text-align: center; padding: 32px 24px; border: 1px solid #e0e0e0; border-radius: 8px; }
+.badge { display: inline-block; font-weight: 700; border: 2px solid #635752; color: #635752; border-radius: 999px; padding: 6px 12px; }
+.title { font-size: 1.25rem; margin: 16px 0 8px; }
+.desc { color: #666666; line-height: 1.7; margin-bottom: 24px; }
+.confirm { display: block; width: 100%; padding: 12px; border: 0; border-radius: 4px; background: #635752; color: #ffffff; font-size: 1rem; cursor: pointer; }
+.confirm:disabled { opacity: 0.6; }
+.leave { display: inline-block; margin-top: 16px; color: #888888; font-size: 0.875rem; }

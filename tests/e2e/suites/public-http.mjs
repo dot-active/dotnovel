@@ -71,6 +71,24 @@ export async function publicHttp(ctx) {
     assertStatus(rb, 200, 'robots.txt for GPTBot')
   })
 
+  await test('PUB-07b', 'AI search crawlers are allowed', async () => {
+    for (const ua of ['Mozilla/5.0 (compatible; OAI-SearchBot/1.0)', 'Mozilla/5.0 (compatible; ChatGPT-User/1.0)', 'Mozilla/5.0 (compatible; PerplexityBot/1.0)']) {
+      assertStatus(await req('/en', { headers: { 'user-agent': ua } }), 200, ua)
+    }
+  })
+
+  await test('PUB-07c', 'age status is unverified without cookies and can be confirmed without an account', {
+    covers: ['API POST /api/age-status', 'API GET /api/age-status'],
+  }, async () => {
+    const before = await req('/api/age-status')
+    assertStatus(before, 200)
+    assert(before.text.includes('"verified":false'), 'fresh visitor already verified')
+    // Sets a cookie only; nothing is written server-side.
+    const r = await req('/api/age-status', { method: 'POST' })
+    assertStatus(r, 200)
+    assert(r.text.includes('"verified":true'), 'confirmation not accepted')
+  })
+
   await test('PUB-08', 'vulnerability-scanner paths return 404', { covers: ['MW probe-404'] }, async () => {
     // 404 from the app's middleware; 403 when an edge firewall (e.g. Vercel's)
     // rejects the probe first. Either way the request never reaches a page.

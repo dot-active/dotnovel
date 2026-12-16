@@ -1,18 +1,17 @@
 // Crawlers that bring no readers but each request renders a dynamic page and
 // wakes the Neon compute (which then bills for 5+ minutes before suspending).
-// AI-training scrapers and SEO-audit bots; regular search engines (Googlebot,
+// AI-training scrapers and SEO-audit bots. AI search crawlers (OAI-SearchBot,
+// ChatGPT-User, PerplexityBot) are allowed so AI search can cite the site.
+// Regular search engines (Googlebot,
 // Bingbot, Baiduspider, YandexBot, DuckDuckBot…) are deliberately not listed.
 export const BLOCKED_BOTS = [
   'GPTBot',
-  'ChatGPT-User',
-  'OAI-SearchBot',
   'ClaudeBot',
   'Claude-Web',
   'anthropic-ai',
   'CCBot',
   'Google-Extended',
   'Applebot-Extended',
-  'PerplexityBot',
   'Bytespider',
   'Amazonbot',
   'meta-externalagent',

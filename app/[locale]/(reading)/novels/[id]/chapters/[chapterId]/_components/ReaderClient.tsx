@@ -91,6 +91,10 @@ export default function ReaderClient({
   tCatalog,
 }: ReaderClientProps) {
   const t = useTranslations('reader')
+  const tEnd = useTranslations('chapterEnd')
+  // GA4: which end-of-chapter link readers actually use.
+  const trackCta = (target: string) =>
+    (window as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'chapter_cta_click', { target })
   // Signed-in user and ?paragraph= are read in the browser: the page itself is
   // a static page shared by every visitor (see page.tsx).
   const { userId: authUserId } = useAuth()
@@ -268,6 +272,22 @@ export default function ReaderClient({
           ))}
         </div>
       </article>
+
+      {/* ── Follow prompt ── */}
+      <aside className={styles.cta}>
+        <p className={styles.ctaText}>{tEnd('prompt')}</p>
+        <Link href={`/novels/${novelId}`} className={styles.ctaButton} onClick={() => trackCta('favorite')}>
+          {tEnd('favorite')}
+        </Link>
+        <p className={styles.ctaLinks}>
+          <a href="https://www.youtube.com/@novelphere" target="_blank" rel="noopener" onClick={() => trackCta('youtube')}>
+            {tEnd('youtube')}
+          </a>
+          <a href="https://www.instagram.com/novelphere" target="_blank" rel="noopener" onClick={() => trackCta('instagram')}>
+            Instagram
+          </a>
+        </p>
+      </aside>
 
       {/* ── Chapter navigation ── */}
       <nav className={styles.nav}>

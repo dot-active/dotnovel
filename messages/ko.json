@@ -460,5 +460,16 @@
     "daysAgo": "{n}일 전",
     "anonymous": "익명",
     "anonymousUser": "익명 사용자"
+  },
+  "ageGate": {
+    "title": "이 작품에는 성인용 내용이 포함되어 있습니다",
+    "desc": "18세 이상임을 확인한 후 계속 읽어 주세요.",
+    "confirm": "만 18세 이상이며 계속 읽겠습니다",
+    "leave": "홈으로"
+  },
+  "chapterEnd": {
+    "prompt": "이야기가 마음에 드셨나요? 즐겨찾기에 추가하고 다음 화를 받아보세요.",
+    "favorite": "즐겨찾기에 추가",
+    "youtube": "YouTube 오디오북"
   }
 }

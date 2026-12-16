@@ -537,3 +537,10 @@
     transform: translateY(0);
   }
 }
+
+/* ── End-of-chapter follow prompt ── */
+.cta { max-width: 720px; width: 100%; margin: 0 auto; padding: 0 24px 40px; text-align: center; }
+.ctaText { color: var(--muted); font-size: 0.9375rem; margin-bottom: 14px; }
+.ctaButton { display: inline-block; padding: 10px 24px; border-radius: 4px; background: var(--catalog-bg); color: var(--catalog-text); }
+.ctaLinks { display: flex; justify-content: center; gap: 24px; margin-top: 16px; font-size: 0.875rem; }
+.ctaLinks a { color: var(--muted); text-decoration: underline; }

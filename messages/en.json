@@ -460,5 +460,16 @@
     "daysAgo": "{n}d ago",
     "anonymous": "Anonymous",
     "anonymousUser": "Anonymous user"
+  },
+  "ageGate": {
+    "title": "This story contains adult content",
+    "desc": "Please confirm you are 18 or older to keep reading.",
+    "confirm": "I am 18 or older, continue",
+    "leave": "Back to home"
+  },
+  "chapterEnd": {
+    "prompt": "Enjoying the story? Save it so you can follow new chapters.",
+    "favorite": "Save this novel",
+    "youtube": "Audiobooks on YouTube"
   }
 }

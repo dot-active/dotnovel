@@ -460,5 +460,16 @@
     "daysAgo": "hace {n}d",
     "anonymous": "Anónimo",
     "anonymousUser": "Usuario anónimo"
+  },
+  "ageGate": {
+    "title": "Esta historia contiene contenido para adultos",
+    "desc": "Confirma que tienes 18 años o más para seguir leyendo.",
+    "confirm": "Tengo 18 años o más, continuar",
+    "leave": "Volver al inicio"
+  },
+  "chapterEnd": {
+    "prompt": "¿Te gusta la historia? Guárdala para seguir los nuevos capítulos.",
+    "favorite": "Guardar novela",
+    "youtube": "Audiolibros en YouTube"
   }
 }

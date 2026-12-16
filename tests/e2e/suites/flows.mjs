@@ -513,14 +513,17 @@ export async function fullFlows(ctx, browser, suites) {
       assert(edit.status() === 404 || !R.url().includes('/edit') || (await R.getByText(S.title).count()) === 0, 'reader can open the author\'s edit page')
     })
 
-    await test('RDR-10', 'adult novel: unverified reader is sent to the age gate, verified reader can read', { page: () => anon.page }, async () => {
+    await test('RDR-10', 'adult novel: signed-out reader confirms age on the page, verified author can read', { page: () => anon.page }, async () => {
       if (!S.adultNovelId) skip('no adult novel (AUT-12 failed or no DB)')
       // AUT-12 may have shown the create form ignores the flag; force it so the gate itself is still tested.
       if (prisma) await prisma.novel.update({ where: { id: S.adultNovelId }, data: { isAdult: true } })
       await api(A, 'POST', '/api/revalidate').catch(() => {})
       const P = anon.page
       await P.goto(`${baseUrl}/en/novels/${S.adultNovelId}`)
-      await P.waitForURL(/onboarding|sign-in/, { timeout: 20_000 })
+      await P.getByRole('button', { name: en.ageGate.confirm }).click()
+      await P.getByText(en.ageGate.title).waitFor({ state: 'detached', timeout: 20_000 })
+      assert(!/onboarding|sign-in/.test(P.url()), 'signed-out reader was sent away to sign in')
+      await anon.context.clearCookies({ name: 'age_guest' })
       await A.goto(`${baseUrl}/en/novels/${S.adultNovelId}`, { waitUntil: 'networkidle' })
       assert(A.url().includes(`/novels/${S.adultNovelId}`), `verified author was redirected to ${A.url()}`)
     })
