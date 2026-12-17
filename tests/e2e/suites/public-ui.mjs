@@ -19,6 +19,9 @@ export async function publicUi(ctx, browser) {
       await page.goto(`${baseUrl}/en`, { waitUntil: 'networkidle' })
       await page.locator('header.site-header').waitFor()
       assert((await page.locator(`a[href="/en/novels"]`).count()) > 0, 'no link to /en/novels on home')
+      for (const name of ['YouTube', 'Instagram', 'X']) {
+        assertEq(await page.locator('footer.site-footer').getByRole('link', { name, exact: true }).count(), 1, `${name} link in footer`)
+      }
       await page.locator(`a[href="/en/novels"]`).first().click()
       await page.waitForURL(/\/en\/novels/)
       assertNoPageErrors(page, 'home → novels')

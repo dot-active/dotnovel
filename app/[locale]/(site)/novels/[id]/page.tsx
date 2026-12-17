@@ -7,6 +7,7 @@ import { getNovelDetail, getNovelMeta } from '@/lib/publicData'
 import AdultGate from '@/components/AdultGate'
 import { formatCount } from '@/lib/formatCount'
 import { SITE_URL } from '@/lib/site'
+import { getAudiobookUrl } from '@/lib/social'
 import { routing } from '@/i18n/routing'
 import FavoriteButton from './_components/FavoriteButton'
 import FavoriteCount from './_components/FavoriteCount'
@@ -126,6 +127,7 @@ export default async function NovelDetailPage({
   )
   const firstChapter = allChapters[0]
   const isLive = novel.status === 'ONGOING'
+  const audiobookUrl = getAudiobookUrl(novel.id)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -215,6 +217,11 @@ export default async function NovelDetailPage({
               >
                 {t('startReading')}
               </Link>
+            )}
+            {audiobookUrl && (
+              <a href={audiobookUrl} target="_blank" rel="noopener" className={styles.listenBtn}>
+                {t('listenAudiobook')}
+              </a>
             )}
             <FavoriteButton novelId={novel.id} />
           </div>

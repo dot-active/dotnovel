@@ -222,6 +222,22 @@
   border-color: var(--ink);
 }
 
+.listenBtn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  padding: 16px 26px;
+  border: 1px solid var(--bark);
+  color: var(--bark);
+  transition: background 0.15s, color 0.15s;
+  display: inline-block;
+}
+
+.listenBtn:hover {
+  background: var(--cream-deep);
+  color: var(--ink);
+}
+
 /* ── Right rail ── */
 .rail {
   border-left: 1px solid var(--cream-line);

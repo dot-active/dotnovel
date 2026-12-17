@@ -401,6 +401,33 @@ a {
   color: var(--bark);
 }
 
+.site-footer__links {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+
+.site-footer__social {
+  display: flex;
+  gap: 4px;
+  margin: 0 -10px;
+}
+
+/* 40px tap target around a 20px icon */
+.site-footer__social a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--bark-soft);
+  transition: color 0.15s;
+}
+
+.site-footer__social a:hover {
+  color: var(--accent);
+}
+
 
 .btn-ghost {
   font-size: 0.8125rem;
