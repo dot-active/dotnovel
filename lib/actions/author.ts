@@ -11,6 +11,7 @@ import type { translateNovel } from '@/src/trigger/translateNovel'
 import { invalidatePublicContent } from '@/lib/publicData'
 import { collectNovelImageKeys, deleteImagesIfUnused } from '@/lib/novelAssets'
 import { isSupportedLocale } from '@/i18n/routing'
+import { normalizeYouTubeUrl } from '@/lib/youtube'
 
 // Chapter.order is only unique per-novel, not per-volume, and deleting a
 // chapter never renumbers the ones after it — so a stale "next order"
@@ -216,6 +217,12 @@ export async function updateNovel(formData: FormData) {
   const status = (formData.get('status') as string) || 'ONGOING'
   const newCoverUrl = (formData.get('coverUrl') as string) || null
   const isAdult = formData.get('isAdult') === 'true'
+  let audiobookUrl: string | null
+  try {
+    audiobookUrl = normalizeYouTubeUrl((formData.get('audiobookUrl') as string) ?? '')
+  } catch {
+    throw new Error('Audiobook link must be a YouTube video or playlist URL')
+  }
 
   const user = await currentUser()
   const authorName = user?.firstName || user?.username || novel.author
@@ -229,6 +236,7 @@ export async function updateNovel(formData: FormData) {
       author: authorName,
       description,
       isAdult,
+      audiobookUrl,
       status: status as 'ONGOING' | 'COMPLETED' | 'HIATUS',
       ...(newCoverUrl ? { coverUrl: newCoverUrl } : {}),
     },

@@ -211,7 +211,7 @@ export async function fullFlows(ctx, browser, suites) {
       assertNoPageErrors(A, 'volume manager')
     })
 
-    await test('AUT-11', 'edit novel: synopsis, status and SEO title appear on the public page', {
+    await test('AUT-11', 'edit novel: synopsis, status, SEO title and audiobook link appear on the public page', {
       ...at(A), covers: ['PAGE /[locale]/author/novels/[id]/edit', 'ACTION updateNovel'],
     }, async () => {
       if (!S.novelId) skip('no novel')
@@ -220,11 +220,16 @@ export async function fullFlows(ctx, browser, suites) {
       await A.locator('select[name="status"]').selectOption('COMPLETED')
       await A.getByRole('button', { name: en.author.form.sectionSeo }).click()
       await A.locator('input[name="metaTitle"]').fill(`${TAG} SEO title`)
+      // Audiobook link: non-YouTube links are refused, YouTube ones are saved
+      await A.locator('input[name="audiobookUrl"]').fill('https://example.com/audio')
+      await A.getByRole('button', { name: en.author.form.saveChanges }).click()
+      await A.getByText(en.author.form.audiobookUrlInvalid).waitFor({ timeout: 10_000 })
+      await A.locator('input[name="audiobookUrl"]').fill('https://www.youtube.com/playlist?list=PLe2eTest')
       await A.getByRole('button', { name: en.author.form.saveChanges }).click()
       await A.waitForURL(/\/author\/dashboard/, { timeout: 30_000 })
       await eventually(async () => {
         const r = await http.req(`/en/novels/${S.novelId}`)
-        return r.text.includes(`Edited synopsis ${runId}`) && r.text.includes(`${TAG} SEO title`) && r.text.includes(en.novel.status.COMPLETED)
+        return r.text.includes(`Edited synopsis ${runId}`) && r.text.includes(`${TAG} SEO title`) && r.text.includes(en.novel.status.COMPLETED) && r.text.includes('https://www.youtube.com/playlist?list=PLe2eTest')
       }, { timeout: 30_000, message: 'edits visible on the public novel page' })
     })
 

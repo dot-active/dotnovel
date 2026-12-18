@@ -70,6 +70,7 @@ export default async function EditNovelPage({
             coverUrl: novel.coverUrl ?? '',
             sourceLocale: novel.sourceLocale,
             isAdult: novel.isAdult,
+            audiobookUrl: novel.audiobookUrl ?? '',
             metaTitle: sourceTr?.metaTitle ?? '',
             metaDescription: sourceTr?.metaDescription ?? '',
             metaKeywords: sourceTr?.metaKeywords ?? '',

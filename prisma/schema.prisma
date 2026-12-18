@@ -16,6 +16,7 @@ model Novel {
   author              String
   description         String?              @db.Text
   coverUrl            String?
+  audiobookUrl        String?
   status              NovelStatus          @default(ONGOING)
   publishStatus       String               @default("published")
   isAdult             Boolean              @default(false)

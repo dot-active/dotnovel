@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { updateNovel, deleteNovel } from '@/lib/actions/author'
+import { normalizeYouTubeUrl } from '@/lib/youtube'
 import styles from './EditNovelForm.module.css'
 
 const LOCALE_OPTIONS = [
@@ -38,6 +39,7 @@ interface NovelData {
   coverUrl: string
   sourceLocale: string
   isAdult: boolean
+  audiobookUrl: string
   metaTitle: string
   metaDescription: string
   metaKeywords: string
@@ -95,6 +97,8 @@ export default function EditNovelForm({
   const [fileError, setFileError] = useState<string | null>(null)
   const [selectedCats, setSelectedCats] = useState<string[]>(novel.categoryIds)
   const [isAdult, setIsAdult] = useState(novel.isAdult)
+  const [audiobookUrl, setAudiobookUrl] = useState(novel.audiobookUrl)
+  const [audiobookError, setAudiobookError] = useState<string | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
@@ -208,6 +212,15 @@ export default function EditNovelForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (isSourceSelected) {
+      try {
+        normalizeYouTubeUrl(audiobookUrl)
+        setAudiobookError(null)
+      } catch {
+        setAudiobookError(t('audiobookUrlInvalid'))
+        return
+      }
+    }
     setSubmitting(true)
     setError(null)
 
@@ -227,6 +240,7 @@ export default function EditNovelForm({
       formData.set('locale', locale)
       formData.set('editLocale', selectedLang)
       formData.set('isAdult', isAdult ? 'true' : 'false')
+      formData.set('audiobookUrl', audiobookUrl)
       if (coverUrl) formData.set('coverUrl', coverUrl)
 
       // Keywords live in state, not a form field — include any uncommitted draft
@@ -443,6 +457,29 @@ export default function EditNovelForm({
             />
             <span className={styles.toggleSub}>{t('isAdultHint')}</span>
           </label>
+        </div>
+
+        {/* Audiobook link (YouTube only) */}
+        <div className={styles.field}>
+          <label className={styles.fieldLabel} htmlFor="novel-audiobook">
+            <span>{t('audiobookUrl')}</span>
+          </label>
+          <input
+            id="novel-audiobook"
+            name="audiobookUrl"
+            type="url"
+            inputMode="url"
+            className={styles.input}
+            value={audiobookUrl}
+            onChange={e => { setAudiobookUrl(e.target.value); setAudiobookError(null) }}
+            placeholder="https://www.youtube.com/playlist?list=…"
+            disabled={!isSourceSelected}
+            aria-invalid={!!audiobookError}
+            aria-describedby="novel-audiobook-hint"
+          />
+          {audiobookError
+            ? <p className={styles.fieldError}>{audiobookError}</p>
+            : <span id="novel-audiobook-hint" className={styles.hint}>{t('audiobookUrlHint')}</span>}
         </div>
       </div>
 
