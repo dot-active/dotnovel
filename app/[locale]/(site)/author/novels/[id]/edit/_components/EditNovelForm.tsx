@@ -458,29 +458,29 @@ export default function EditNovelForm({
             <span className={styles.toggleSub}>{t('isAdultHint')}</span>
           </label>
         </div>
+      </div>
 
-        {/* Audiobook link (YouTube only) */}
-        <div className={styles.field}>
-          <label className={styles.fieldLabel} htmlFor="novel-audiobook">
-            <span>{t('audiobookUrl')}</span>
-          </label>
-          <input
-            id="novel-audiobook"
-            name="audiobookUrl"
-            type="url"
-            inputMode="url"
-            className={styles.input}
-            value={audiobookUrl}
-            onChange={e => { setAudiobookUrl(e.target.value); setAudiobookError(null) }}
-            placeholder="https://www.youtube.com/playlist?list=…"
-            disabled={!isSourceSelected}
-            aria-invalid={!!audiobookError}
-            aria-describedby="novel-audiobook-hint"
-          />
-          {audiobookError
-            ? <p className={styles.fieldError}>{audiobookError}</p>
-            : <span id="novel-audiobook-hint" className={styles.hint}>{t('audiobookUrlHint')}</span>}
-        </div>
+      {/* Audiobook link (YouTube only) */}
+      <div className={`${styles.field} ${styles.audiobookField}`}>
+        <label className={styles.fieldLabel} htmlFor="novel-audiobook">
+          <span>{t('audiobookUrl')}</span>
+        </label>
+        <input
+          id="novel-audiobook"
+          name="audiobookUrl"
+          type="url"
+          inputMode="url"
+          className={styles.input}
+          value={audiobookUrl}
+          onChange={e => { setAudiobookUrl(e.target.value); setAudiobookError(null) }}
+          placeholder="https://www.youtube.com/playlist?list=…"
+          disabled={!isSourceSelected}
+          aria-invalid={!!audiobookError}
+          aria-describedby="novel-audiobook-hint"
+        />
+        {audiobookError
+          ? <p className={styles.fieldError}>{audiobookError}</p>
+          : <span id="novel-audiobook-hint" className={styles.hint}>{t('audiobookUrlHint')}</span>}
       </div>
 
       {/* ── Section 4: SEO (collapsible, optional) ── */}

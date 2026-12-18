@@ -354,6 +354,11 @@
 }
 
 /* ── Section 4: SEO accordion ── */
+.audiobookField {
+  margin-top: 48px;
+  max-width: 560px;
+}
+
 .seoBlock {
   margin-top: 56px;
   border: 1px solid var(--cream-line);
