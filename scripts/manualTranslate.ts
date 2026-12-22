@@ -5,6 +5,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { simplifiedToTraditional, traditionalToSimplified } from '../src/lib/opencc'
 import { notifyRevalidate } from '../src/lib/notifyRevalidate'
+import { splitParagraphs } from '../src/lib/translate'
 
 // Manual translation workflow — never calls the Anthropic API, so it costs no
 // Claude Console tokens. The translating itself is done by Claude Code (in a
@@ -19,6 +20,15 @@ import { notifyRevalidate } from '../src/lib/notifyRevalidate'
 //                        ChapterTranslation, and complete the request once no
 //                        chapters remain (safe to run repeatedly / in batches)
 //   cancel <requestId>   mark the request failed so the chapters page unlocks
+//   requeue-misaligned <novelId> <locale>
+//                        find chapters whose <locale> translation has a different
+//                        number of paragraphs than the source (so side-by-side
+//                        reading would pair the wrong paragraphs) and queue just
+//                        those as a manual request. Read-only unless it queues.
+//
+// Paragraph rule: an .out.txt must have exactly as many non-blank lines as the
+// .src.txt (same rule the reader uses to split paragraphs). import skips — and
+// reports — any chapter that does not, so a miscounted translation never lands.
 //
 // Progress lives in the DB, not on disk: each imported chapter is removed from
 // TranslationRequest.chapterIds, so a later run — possibly on a fresh cloud
@@ -257,9 +267,22 @@ async function cmdImport(requestId: string | undefined) {
   // Parse everything before writing anything, so one malformed file fails the
   // run up front instead of after some chapters were already saved.
   const ready: { id: string; order: number; title: string; content: string }[] = []
+  const misaligned: string[] = []
   for (const c of chapters) {
     const out = path.join(dir, `${fileBase(c.order, c.id)}.out.txt`)
-    if (fs.existsSync(out)) ready.push({ id: c.id, order: c.order, ...parse(out) })
+    if (!fs.existsSync(out)) continue
+    const parsed = parse(out)
+    const want = splitParagraphs(c.content).length
+    const got = splitParagraphs(parsed.content).length
+    if (got !== want) {
+      misaligned.push(`第 ${c.order} 章：原文 ${want} 段，译文 ${got} 段`)
+      continue
+    }
+    ready.push({ id: c.id, order: c.order, ...parsed })
+  }
+  if (misaligned.length > 0) {
+    console.log(`⚠️ ${misaligned.length} 章段数对不上，已跳过（改成和原文一样的段数后重新 import）：`)
+    for (const m of misaligned) console.log(`   ${m}`)
   }
 
   for (const c of ready) {
@@ -285,6 +308,59 @@ async function cmdCancel(requestId: string | undefined) {
   console.log(`🛑 任务 ${request.id} 已取消`)
 }
 
+async function cmdRequeueMisaligned(novelId: string | undefined, targetLocale: string | undefined) {
+  if (!novelId || !targetLocale) throw new Error('用法：requeue-misaligned <novelId> <locale>')
+  const novel = await prisma.novel.findUnique({ where: { id: novelId }, select: { id: true, title: true, sourceLocale: true } })
+  if (!novel) throw new Error(`找不到小说 ${novelId}`)
+  if (targetLocale === novel.sourceLocale) throw new Error('目标语言不能是原文语言')
+
+  const chapters = await prisma.chapter.findMany({
+    where: { novelId },
+    include: { translations: { where: { locale: { in: [novel.sourceLocale, targetLocale] } } } },
+    orderBy: { order: 'asc' },
+  })
+  const bad: { id: string; order: number; src: number; tgt: number }[] = []
+  let aligned = 0
+  let missing = 0
+  for (const c of chapters) {
+    const srcRow = c.translations.find((t) => t.locale === novel.sourceLocale)
+    const tgtRow = c.translations.find((t) => t.locale === targetLocale)
+    if (!tgtRow) { missing++; continue }
+    const src = splitParagraphs(srcRow?.content ?? c.content).length
+    const tgt = splitParagraphs(tgtRow.content).length
+    if (src === tgt) aligned++
+    else bad.push({ id: c.id, order: c.order, src, tgt })
+  }
+  console.log(`📖 ${novel.title}（${novel.sourceLocale} → ${targetLocale}）：段数一致 ${aligned} 章，对不上 ${bad.length} 章，还没有译文 ${missing} 章`)
+  if (bad.length === 0) return
+
+  const existing = await prisma.translationRequest.findUnique({
+    where: { novelId_targetLocale: { novelId, targetLocale } },
+  })
+  if (existing && existing.source === 'manual' && (existing.status === 'translating' || existing.status === 'processing')) {
+    throw new Error(`已有进行中的手动任务 ${existing.id}（剩余 ${existing.chapterIds.length} 章），先完成或 cancel 它`)
+  }
+  if (existing && existing.triggerRunId && (existing.status === 'pending' || existing.status === 'processing')) {
+    throw new Error(`已有进行中的自动翻译任务 ${existing.id}，先等它结束`)
+  }
+
+  const chapterIds = bad.map((b) => b.id)
+  const data = {
+    status: 'translating', source: 'manual', totalChapters: chapterIds.length, doneChapters: 0,
+    chapterIds, triggerRunId: null, errorMessage: null,
+  }
+  const request = await prisma.translationRequest.upsert({
+    where: { novelId_targetLocale: { novelId, targetLocale } },
+    create: { novelId, targetLocale, ...data },
+    update: data,
+  })
+  console.log(`📝 已排队 ${chapterIds.length} 章，任务 ${request.id}。差距最大的几章：`)
+  for (const b of [...bad].sort((x, y) => Math.abs(y.tgt - y.src) - Math.abs(x.tgt - x.src)).slice(0, 5)) {
+    console.log(`   第 ${b.order} 章：原文 ${b.src} 段，现有译文 ${b.tgt} 段`)
+  }
+  console.log('   下一步：export <任务id> → 翻译 .out.txt → import <任务id>。重译后会直接替换现有译文（已发布的保持已发布）。')
+}
+
 async function main() {
   const [command, arg] = process.argv.slice(2)
   switch (command) {
@@ -298,8 +374,11 @@ async function main() {
       return notifyRevalidate()
     case 'cancel':
       return cmdCancel(arg)
+    case 'requeue-misaligned':
+      await cmdRequeueMisaligned(arg, process.argv[4])
+      return notifyRevalidate()
     default:
-      console.error('用法：npm run translate:manual -- <list | export <id> | import <id> | cancel <id>>')
+      console.error('用法：npm run translate:manual -- <list | export <id> | import <id> | cancel <id> | requeue-misaligned <novelId> <locale>>')
       process.exitCode = 1
   }
 }
