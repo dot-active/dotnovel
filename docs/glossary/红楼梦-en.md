@@ -33,3 +33,11 @@
 - 金陵十二钗正册 The Twelve Beauties of Jinling, Main Register；副册 Secondary Register
 - 群芳髓 Marrow of a Myriad Blossoms；千红一窟 A Thousand Reds in One Cavern；万艳同杯 Ten Thousand Beauties in One Cup
 - 卞藏本 the Bian-collection manuscript；原文“注释”行译成 Notes
+
+## 第 6–10 章补充
+人名优先用人物卡片（`novel_card_translations.titles`）里有的写法，否则正文里的名字点不开卡片。
+- 尤氏 Madam You（不用 You Shi）；莺儿 Ying'er（不用 Oriole）；金钏儿 Jinchuan（不用 Golden Bracelet）；邢夫人 Lady Xing；王夫人 Lady Wang
+- 刘姥姥 Granny Liu；板儿 Banr；狗儿 Gou'er；周瑞家的 Zhou Rui's wife；平儿 Ping'er；香菱 Xiangling；智能儿 Zhineng；入画 Ruhua；茜雪 Qianxue
+- 秦钟 Qin Zhong；秦业 Qin Ye；焦大 Jiao Da；金荣 Jin Rong；贾瑞 Jia Rui；贾璜 Jia Huang；冯紫英 Feng Ziying；来升 Lai Sheng
+- 通灵宝玉正面/反面 Front / Back of the Magic Jade；莫失莫忘，仙寿恒昌 Never lose, never forget; immortal longevity, ever prosperous；不离不弃，芳龄永继 Never leave, never abandon; fragrant youth, forever continue
+- 药方单位 钱 qian、分 fen（直接用拼音）
