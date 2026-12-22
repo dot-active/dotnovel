@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client'
 import { PrismaNeonHTTP } from '@prisma/adapter-neon'
 import { neon, types } from '@neondatabase/serverless'
 import { simplifiedToTraditional, traditionalToSimplified } from '../lib/opencc'
-import { translateWithClaude } from '../lib/translate'
+import { translateWithClaude, translateChapterAligned } from '../lib/translate'
 
 types.setTypeParser(types.builtins.TIMESTAMP, (v: string) => v)
 types.setTypeParser(types.builtins.TIMESTAMPTZ, (v: string) => v)
@@ -54,7 +54,7 @@ export const translateChapter = task({
     } else {
       ;[translatedTitle, translatedContent] = await Promise.all([
         translateWithClaude(srcTitle, targetLocale, 'title'),
-        translateWithClaude(srcContent, targetLocale, 'content'),
+        translateChapterAligned(srcContent, targetLocale),
       ])
     }
 
