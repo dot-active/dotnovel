@@ -31,7 +31,7 @@ _最后更新：2026-12-22_
 - [ ] **合并后确认 sitemap 和 robots.txt**（2026-12-16 加入）：sitemap 应出现 Featured 作品的章节页；之后到 Google Search Console 重新提交，并留意 Neon 用量。
 - [ ] **`test` 分支落后于 `main`**（2026-12-16 加入）：本次改动从 `main` 分出。本地开发前先把 `test` 和 `main` 对齐（两边都有对方没有的提交，合并前看一下差异）。
 - [ ] **更新 `package-lock.json`**（2026-12-16 加入）：`npm ci` 报缺少 `@swc/helpers`，本地运行一次 `npm install` 后提交锁文件。
-- [ ] **把生产环境的 Clerk 换成正式实例**（2026-12-15 加入，需要你操作）：线上现在用的是开发实例 `mighty-foal-94.clerk.accounts.dev`（`sk_test_` 密钥），有用量上限，不适合真实用户。到 Clerk 后台创建 Production 实例，在 Vercel 的 Production 环境变量里换上 `pk_live_` / `sk_live_`。
+- [ ] **把生产环境的 Clerk 换成正式实例**（2026-12-15 加入，需要你操作；2026-12-22 定：先和其他写手确认，**向第一个外部写手发邀请之前必须完成**。免费版配置即可，不用买 Pro；换完后要把小说的作者 ID 改指到新账号，叫 Claude 做）：线上现在用的是开发实例 `mighty-foal-94.clerk.accounts.dev`（`sk_test_` 密钥），有用量上限，不适合真实用户。到 Clerk 后台创建 Production 实例，在 Vercel 的 Production 环境变量里换上 `pk_live_` / `sk_live_`。
 - [ ] **准备完整测试（读者 / 作者 / 管理员流程）**（2026-12-15 加入）
   - [x] 建好 Neon 测试分支 `e2e-test`（`br-royal-pond-apyuxnyp`，从 production 复制）— 2026-12-15 完成
   - [ ] （需要你操作）在 Neon 控制台把 `e2e-test` 的 Pooled 连接串填进 `.env.local` 的 `DATABASE_URL`，非 Pooled 的填进 `DIRECT_URL`
