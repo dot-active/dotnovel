@@ -47,7 +47,7 @@
 - 会芳园 Garden of Concentrated Fragrance；潇湘馆 Xiaoxiang Lodge；怡红院 Happy Red Court（怡红快绿 Delight in Red, Rejoice in Green）；蘅芜苑 Heng-wu Court；浣葛山庄 Kudzu-Washing Mountain Villa
 - 有凤来仪 The Phoenix Comes to Dance；蘅芷清芬 Fragrance of Pollia and Angelica；杏帘在望 Apricot Curtain in Sight
 - 贾妃/元妃 Consort Jia / the Consort；贾蔷 Jia Qiang；戴权 Dai Quan
-- **大观园译法未统一（待定）**：第 17（标题）、18、23、24、26、27、58、102 章是 Prospect Garden，第 30 章以后多数是 Grand View Garden（17 章）。定下来之前照旧，不要改。
+- **大观园 Grand View Garden**（2026-12-23 定，全书正文和标题已统一，不用 Prospect Garden）；大观楼 Grand View Tower
 
 ## 第 21–60 章补充
 - 平儿 Ping'er（Patience 已全部改完）；尤氏 Madam You（不用 You Shi、You-shi）；琥珀 Hupo；鹦鹉 Yingwu；珍珠 Zhenzhu
@@ -59,3 +59,12 @@
 - 鸳鸯 Yuanyang（不用 Mandarin Duck）；空空道人 Taoist Kongkong（不用 Taoist of Vanitas Vanitatum）；贾母不写 Jia Mu，写 Grandmother Jia 或 the Lady Dowager；张友士 Zhang Youshi（第 10 章的大夫，和尤氏无关）
 - 太虚幻境 Land of Illusion（不加 of the Great Void）；青埂峰 Greensickness Peak；栊翠庵 Longcui Convent（第 76 章诗里是 Longcui Temple，第 109–120 章有 Green Lattice，未统一）
 - 平儿在第 59 章以后多写作 Pinger，莺儿多写作 Yinger，人物卡片两种写法都认，不用改
+
+## 第 62–64 章重译补充
+- 射复 Cover and Shoot；拇战/划拳 Finger-Guessing；酒面/酒底 wine-top / wine-bottom；占花名 Drawing the Flower Names；抢红 Snatching the Red；鬪草 matching herbs
+- 红香圃 Red Fragrance Garden；芍药栏 peony enclosure；榆荫堂 Hall of Elm Shade；玄真观 Xuanzhen Temple；铁槛寺 Iron Threshold Temple；蟠香寺 Coiled Incense Temple；小花枝巷 Little Flower-Branch Lane
+- 槛外人 the One Outside the Threshold；槛内人 the One Inside the Threshold；畸人 the Odd One
+- 夫妻蕙 husband-and-wife orchid；并蒂菱 twin-headed water-caltrop；石榴裙 pomegranate-red skirt
+- 尤二姐 You Erjie；尤三姐 You Sanjie；尤老娘 old Mrs. You；鲍二 Bao Er；俞禄 Yu Lu；张华 Zhang Hua；佩凤 Peifeng；偕鸳 Xieyuan
+- 雄奴 Xiongnu；耶律雄奴 Yelü Xiongnu；野驴子 Wild Donkey；温都里纳 Wendulina；玻璃 Boli ('Glass')
+- 《五美吟》Ode to Five Beauties：西施 Xi Shi，虞姬 Lady Yu，明妃 The Bright Consort，绿珠 Green Pearl，红拂 Red Whisk
