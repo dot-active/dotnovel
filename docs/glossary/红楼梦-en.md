@@ -54,3 +54,8 @@
 - 潇湘馆 Xiaoxiang Lodge（不用 Bamboo-Dwelling Lodge）；怡红院 Happy Red Court（不用 Yihong Court）；青埂峰 Greensickness Peak；荣府/宁府 Rong / Ning Mansion（不用 House）
 - 联句里“某某道：”译成 “X linked:”；庚辰双行夹批 [Commentary from the Gengchen manuscript: …]
 - 诗题：忆菊 Remembering Chrysanthemums，访菊 Visiting，种菊 Planting，对菊 Facing，供菊 Offering，咏菊 Chanting，画菊 Painting，问菊 Questioning，簪菊 Wearing，菊影 Shadow of，菊梦 Dream of，残菊 Fading（后面都接 Chrysanthemums）
+
+## 第 61–120 章补充
+- 鸳鸯 Yuanyang（不用 Mandarin Duck）；空空道人 Taoist Kongkong（不用 Taoist of Vanitas Vanitatum）；贾母不写 Jia Mu，写 Grandmother Jia 或 the Lady Dowager；张友士 Zhang Youshi（第 10 章的大夫，和尤氏无关）
+- 太虚幻境 Land of Illusion（不加 of the Great Void）；青埂峰 Greensickness Peak；栊翠庵 Longcui Convent（第 76 章诗里是 Longcui Temple，第 109–120 章有 Green Lattice，未统一）
+- 平儿在第 59 章以后多写作 Pinger，莺儿多写作 Yinger，人物卡片两种写法都认，不用改
