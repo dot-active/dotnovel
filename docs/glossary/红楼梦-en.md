@@ -21,3 +21,15 @@
 - 好了歌 Song of Good and Done
 - 甲戌/庚辰/梦觉等批语 译成 “Commentary from the Jiaxu … manuscripts”，批语整段放在 [ ] 内
 - 长度单位 丈 zhang（直接用拼音）
+
+## 第 3–5 章补充
+- 贾母 the Lady Dowager；邢夫人 Lady Xing；王夫人 Lady Wang；薛姨妈 Aunt Xue；秦氏/可卿 Qin Shi / Keqing（后面有些章写成 Madam Xing，对齐到那章时改成 Lady Xing）
+- 林黛玉 Lin Daiyu（表字 颦颦 Pinpin，'Frowner'）；薛宝钗 Xue Baochai；薛蟠 Xue Pan；王熙凤 Wang Xifeng（凤辣子 Hot Pepper Feng）；李纨 Li Wan；贾兰 Jia Lan
+- 迎春 Yingchun；探春 Tanchun；惜春 Xichun；王子腾 Wang Ziteng；林如海 Lin Ruhai；张如圭 Zhang Rugui；冷子兴 Leng Zixing；冯渊 Feng Yuan；李守中 Li Shouzhong
+- 袭人 Xiren（本名 珍珠 Zhenzhu, "Pearl"）；鹦哥 Yingge；雪雁 Xueyan；晴雯 Qingwen；麝月 Sheyue；媚人 Meiren；王嬷嬷 Nanny Wang；李嬷嬷 Nanny Li
+- 荣国府 Rong Mansion；宁国府 Ning Mansion；荣禧堂 Hall of Glorious Felicity；梨香院 Pear Fragrance Court
+- 护官符 Protective Amulet for Officials；门子 usher
+- 放春山遣香洞 Cave of Spreading Fragrance on the Mountain of Expanding Spring；薄命司 Office of the Ill-Fated；迷津 Ford of Delusion
+- 金陵十二钗正册 The Twelve Beauties of Jinling, Main Register；副册 Secondary Register
+- 群芳髓 Marrow of a Myriad Blossoms；千红一窟 A Thousand Reds in One Cavern；万艳同杯 Ten Thousand Beauties in One Cup
+- 卞藏本 the Bian-collection manuscript；原文“注释”行译成 Notes
