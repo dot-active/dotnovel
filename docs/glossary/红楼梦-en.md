@@ -41,3 +41,10 @@
 - 秦钟 Qin Zhong；秦业 Qin Ye；焦大 Jiao Da；金荣 Jin Rong；贾瑞 Jia Rui；贾璜 Jia Huang；冯紫英 Feng Ziying；来升 Lai Sheng
 - 通灵宝玉正面/反面 Front / Back of the Magic Jade；莫失莫忘，仙寿恒昌 Never lose, never forget; immortal longevity, ever prosperous；不离不弃，芳龄永继 Never leave, never abandon; fragrant youth, forever continue
 - 药方单位 钱 qian、分 fen（直接用拼音）
+
+## 第 11–20 章补充
+- 平儿 Ping'er（不用 Patience；第 21、24、25、27、29、31、35、36 章还是 Patience，做到时改；不在对齐任务里的章也要单独改）
+- 会芳园 Garden of Concentrated Fragrance；潇湘馆 Xiaoxiang Lodge；怡红院 Happy Red Court（怡红快绿 Delight in Red, Rejoice in Green）；蘅芜苑 Heng-wu Court；浣葛山庄 Kudzu-Washing Mountain Villa
+- 有凤来仪 The Phoenix Comes to Dance；蘅芷清芬 Fragrance of Pollia and Angelica；杏帘在望 Apricot Curtain in Sight
+- 贾妃/元妃 Consort Jia / the Consort；贾蔷 Jia Qiang；戴权 Dai Quan
+- **大观园译法未统一（待定）**：第 17（标题）、18、23、24、26、27、58、102 章是 Prospect Garden，第 30 章以后多数是 Grand View Garden（17 章）。定下来之前照旧，不要改。
