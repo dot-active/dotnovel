@@ -64,7 +64,7 @@
 - 射复 Cover and Shoot；拇战/划拳 Finger-Guessing；酒面/酒底 wine-top / wine-bottom；占花名 Drawing the Flower Names；抢红 Snatching the Red；鬪草 matching herbs
 - 红香圃 Red Fragrance Garden；芍药栏 peony enclosure；榆荫堂 Hall of Elm Shade；玄真观 Xuanzhen Temple；铁槛寺 Iron Threshold Temple；蟠香寺 Coiled Incense Temple；小花枝巷 Little Flower-Branch Lane
 - 槛外人 the One Outside the Threshold；槛内人 the One Inside the Threshold；畸人 the Odd One
-- 夫妻蕙 husband-and-wife orchid；并蒂菱 twin-headed water-caltrop；石榴裙 pomegranate-red skirt
+- 夫妻蕙 husband-and-wife orchid；并蒂菱 twin-headed water-caltrop；石榴裙 Pomegranate Skirt（章题）；石榴红绫 pomegranate-red silk
 - 尤二姐 You Erjie；尤三姐 You Sanjie；尤老娘 old Mrs. You；鲍二 Bao Er；俞禄 Yu Lu；张华 Zhang Hua；佩凤 Peifeng；偕鸳 Xieyuan
 - 雄奴 Xiongnu；耶律雄奴 Yelü Xiongnu；野驴子 Wild Donkey；温都里纳 Wendulina；玻璃 Boli ('Glass')
 - 《五美吟》Ode to Five Beauties：西施 Xi Shi，虞姬 Lady Yu，明妃 The Bright Consort，绿珠 Green Pearl，红拂 Red Whisk
