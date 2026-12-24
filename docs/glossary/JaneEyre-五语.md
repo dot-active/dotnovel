@@ -71,7 +71,7 @@
 | Sam | 萨姆 | サム | 샘 | Sam |
 | Miss Wilson / Mrs. Grey | 威尔逊小姐 / 格雷太太 | ウィルソンさん / グレイ夫人 | 윌슨 양 / 그레이 부인 | Wilson / Grey |
 | Madame Joubert / Mr. Vining | 朱伯尔太太 / 维宁先生 | マダム・ジュベール / ヴァイニング | 주베르 부인 / 바이닝 | madame Joubert / Vining |
-| Bessie Leaven | 贝茜·利文 | ベッシー・リーヴン | 베시 리븐 | Bessie Leaven |
+| Bessie Leaven | 贝茜·利文 | ベッシー・レヴン | 베시 레븐 | Bessie Leaven |
 | Jamaica / Kingston | 牙买加 / 金斯敦 | ジャマイカ / キングストン | 자메이카 / 킹스턴 | Jamaica / Kingston |
 | Spanish Town | 西班牙城 | スパニッシュ・タウン | 스패니시타운 | Spanish Town |
 | West Indies | 西印度群岛 | 西インド諸島 | 서인도 제도 | Indias Occidentales |
