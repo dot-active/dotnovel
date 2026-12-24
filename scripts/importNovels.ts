@@ -126,9 +126,10 @@ async function main() {
       const primaryLocale: string = locales['zh-CN'] ? 'zh-CN' : Object.keys(locales)[0] ?? 'zh-CN'
       const primaryLocaleData: any = locales[primaryLocale] ?? {}
 
-      // Get author name from Clerk if authorId is available
+      // An explicit `author` in novel.json wins (e.g. the original author of a
+      // public-domain book); otherwise use the uploader's name from Clerk.
       let authorName = novelData.author ?? novelFolder
-      if (novelData.authorId) {
+      if (!novelData.author && novelData.authorId) {
         authorName = await getAuthorNameFromClerk(novelData.authorId)
       }
 
@@ -215,7 +216,7 @@ async function main() {
         if (novelData.isFeatured !== undefined) updateData.isFeatured = novelData.isFeatured
         if (novelData.publishStatus !== undefined) updateData.publishStatus = novelData.publishStatus
         if (novelData.novelStatus !== undefined) updateData.status = novelData.novelStatus
-        if (novelData.authorId !== undefined) updateData.author = authorName
+        if (novelData.author || novelData.authorId !== undefined) updateData.author = authorName
         // Always update sourceLocale if writingLanguage or sourceLocale is present in JSON
         if (novelData.sourceLocale !== undefined) {
           updateData.sourceLocale = novelData.sourceLocale
