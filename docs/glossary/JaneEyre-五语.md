@@ -24,6 +24,22 @@
 | Missis | 太太 | 奥様 | 마님 | la señora |
 | apothecary | 药剂师 | 薬剤師 | 약제사 | boticario |
 | Gulliver’s Travels | 《格列佛游记》 | 『ガリヴァー旅行記』 | 『걸리버 여행기』 | Los viajes de Gulliver |
+| Lowood | 洛伍德学校 | ローウッド（養育院） | 로우드 (학원) | Lowood (Institución) |
+| Mr. Brocklehurst | 布罗克赫斯特先生 | ブロックルハースト氏（様） | 브로클허스트 씨 | el señor Brocklehurst |
+| Miss Temple | 坦普尔小姐（学监） | テンプル先生（校長） | 템플 선생(님)（교장） | la señorita Temple（directora） |
+| Miss Miller / Miss Smith | 米勒小姐 / 史密斯小姐 | ミラー先生 / スミス先生 | 밀러 선생 / 스미스 선생 | la señorita Miller / Smith |
+| Miss Scatcherd | 斯卡查德小姐 | スキャチャード先生 | 스캐처드 선생 | la señorita Scatcherd |
+| Madame Pierrot | 皮埃罗夫人 | マダム・ピエロ | 마담 피에로 | madame Pierrot |
+| Helen Burns | 海伦·彭斯 | ヘレン・バーンズ | 헬렌 번스 | Helen Burns |
+| Mary Ann Wilson | 玛丽·安·威尔逊 | メアリー・アン・ウィルソン | 메리 앤 윌슨 | Mary Ann Wilson |
+| Miss Gryce | 格赖斯小姐 | グライス先生 | 그라이스 선생 | la señorita Gryce |
+| Robert Leaven / Bobby | 罗伯特·利文 / 博比 | ロバート・レヴン / ボビー | 로버트 레븐 / 보비 | Robert Leaven / Bobby |
+| Rasselas | 《拉塞拉斯》 | 『ラセラス』 | 라셀라스 | Rasselas |
+| Lowton / Brocklebridge | 洛顿 / 布罗克布里奇 | ロートン / ブロックルブリッジ | 로턴 / 브로클브리지 | Lowton / Brocklebridge |
+| Mrs. Fairfax | 费尔法克斯太太 | フェアファックス夫人 | 페어팩스 부인 | la señora Fairfax |
+| Millcote | 米尔科特 | ミルコート | 밀코트 | Millcote |
+| breakfast-room | 早餐室 | 朝食の間 | 아침 식사 방 | comedor de desayuno |
+| typhus / consumption | 斑疹伤寒 / 肺病 | （発疹）チフス / 肺病 | 티푸스 / 폐병 | tifus / tisis |
 | the red-room | 红房间 | 赤い部屋 | 붉은 방 | el cuarto rojo |
 | breakfast-room | 早餐室 | 朝食室 | 아침 식사를 하는 방 | comedor de desayuno |
 | window-seat | 窗座 | 窓の腰掛け | 창가 자리 | asiento de la ventana |
