@@ -48,8 +48,44 @@
 | Goldsmith’s History of Rome | 哥尔德斯密斯《罗马史》 | ゴールドスミス『ローマ史』 | 골드스미스 『로마사』 | Historia de Roma de Goldsmith |
 | Pamela | 《帕梅拉》 | 『パミラ』 | 『패멀라』 | Pamela |
 | Henry, Earl of Moreland | 《莫兰伯爵亨利》 | 『モアランド伯ヘンリー』 | 『모얼랜드 백작 헨리』 | Enrique, conde de Moreland |
+| Varens | 瓦朗 | ヴァランス | 바랑스 | Varens |
+| Adèle / Adela | 阿黛勒 / 阿黛拉 | アデル / アデラ | 아델 / 아델라 | Adèle / Adela |
+| Céline Varens | 塞莉娜·瓦朗 | セリーヌ・ヴァランス | 셀린 바랑스 | Céline Varens |
+| Madame Frédéric | 弗雷德里克太太 | マダム・フレデリック | 마담 프레데리크 | madame Frédéric |
+| Sophie / Leah / John | 索菲 / 莉娅 / 约翰 | ソフィー / リア / ジョン | 소피 / 리어 / 존 | Sophie / Leah / John |
+| Grace Poole | 格雷丝·普尔 | グレイス・プール | 그레이스 풀 | Grace Poole |
+| Edward / Rowland / Fairfax Rochester | 爱德华 / 罗兰 / 费尔法克斯·罗切斯特 | エドワード / ローランド / フェアファックス・ロチェスター | 에드워드 / 롤런드 / 페어팩스 로체스터 | Edward / Rowland / Fairfax Rochester |
+| Hay | 干草村 | ヘイ | 헤이 | Hay |
+| the Leas | 里斯 | リーズ | 리스 | los Leas |
+| Pilot | 派洛特 | パイロット | 파일럿 | Pilot |
+| Gytrash | 盖特拉希 | ガイトラッシュ | 가이트래시 | Gytrash |
+| Mr. Carter | 卡特先生（医生） | カーターさん | 카터 씨 | el señor Carter |
+| Mr. / Mrs. Eshton | 埃希顿 | エシュトン | 에슈턴 | Eshton |
+| Amy / Louisa Eshton | 艾米 / 路易莎 | エイミー / ルイーザ | 에이미 / 루이자 | Amy / Louisa |
+| Ingram | 英格拉姆 | イングラム | 잉그럼 | Ingram |
+| Blanche / Mary | 布兰奇 / 玛丽 | ブランシュ / メアリ | 블랑슈 / 메리 | Blanche / Mary |
+| Theodore (Tedo) | 西奥多（西多） | セオドア（テド） | 시어도어（테도） | Theodore (Tedo) |
+| Lynn（George / Henry / Frederick） | 利恩（乔治 / 亨利 / 弗雷德里克） | リン | 린 | Lynn |
+| Colonel Dent | 丹特上校 | デント大佐 | 덴트 대령 | el coronel Dent |
+| Mason（Richard / Dick） | 梅森（理查德 / 狄克） | メイソン（リチャード / ディック） | 메이슨（리처드 / 딕） | Mason (Richard / Dick) |
+| Sam | 萨姆 | サム | 샘 | Sam |
+| Miss Wilson / Mrs. Grey | 威尔逊小姐 / 格雷太太 | ウィルソンさん / グレイ夫人 | 윌슨 양 / 그레이 부인 | Wilson / Grey |
+| Madame Joubert / Mr. Vining | 朱伯尔太太 / 维宁先生 | マダム・ジュベール / ヴァイニング | 주베르 부인 / 바이닝 | madame Joubert / Vining |
+| Bessie Leaven | 贝茜·利文 | ベッシー・リーヴン | 베시 리븐 | Bessie Leaven |
+| Jamaica / Kingston | 牙买加 / 金斯敦 | ジャマイカ / キングストン | 자메이카 / 킹스턴 | Jamaica / Kingston |
+| Spanish Town | 西班牙城 | スパニッシュ・タウン | 스패니시타운 | Spanish Town |
+| West Indies | 西印度群岛 | 西インド諸島 | 서인도 제도 | Indias Occidentales |
+| Bridewell（字谜答案） | 布莱德韦尔 | ブライドウェル | 브라이드웰 | Bridewell |
+| Latmos / Mesrour | 拉特莫斯山 / 美罗 | ラトモス山 / マスルール | 라트모스산 / 마스루르 | Latmos / Mesrour |
+| housekeeper | 管家 | 家政婦 | 관리인 | ama de llaves |
+| library | 书房 | 図書室 | 서재 | biblioteca |
+| third storey | 三楼 | 三階 | 삼 층 | tercer piso |
+| stile | 梯磴 | 踏み越し段 | 디딤 울타리 | escalerilla |
+| porter（酒） | 黑啤酒 | 黒ビール | 흑맥주 | cerveza negra |
 
 注意：
 - 简的叙述用第一人称，日文用「わたし」。
 - 章节标题：第一章 / 第一章 / 제1장 / Capítulo I，后面照此编号。
 - 里德太太是简的舅母（丈夫是简母亲的哥哥）。
+- 罗切斯特称呼简：你 / 君 / 당신（하오体） / usted；仆人称他：老爷 / 旦那様 / 주인님 / el amo。罗切斯特与梅森之间：西文用 tú，韩文用 하게体。
+- 法语原句保留，后面括注译文。
