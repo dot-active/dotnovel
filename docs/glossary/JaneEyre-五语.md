@@ -82,6 +82,38 @@
 | third storey | 三楼 | 三階 | 삼 층 | tercer piso |
 | stile | 梯磴 | 踏み越し段 | 디딤 울타리 | escalerilla |
 | porter（酒） | 黑啤酒 | 黒ビール | 흑맥주 | cerveza negra |
+| Gibson | 吉布森 | ギブソン | 깁슨 | Gibson |
+| Martha Abbot | 玛莎·艾博特 | マーサ・アボット | 마사 애벗 | Martha Abbot |
+| John Eyre（简的叔叔，也是里弗斯兄妹的舅舅） | 约翰·爱 | ジョン・エア | 존 에어 | John Eyre |
+| Uncle John（里弗斯兄妹称呼） | 约翰舅舅 | ジョン叔父さん | 존 외삼촌 | nuestro tío John |
+| Madeira / Funchal | 马德拉 / 丰沙尔 | マデイラ / フンシャル | 마데이라 / 푼샬 | Madeira / Funchal |
+| Lord Edwin Vere | 埃德温·维尔勋爵 | エドウィン・ヴィア卿 | 에드윈 비어 경 | lord Edwin Vere |
+| Lisle | 里尔 | リール | 릴 | Lille |
+| George Inn | 乔治旅馆 | ジョージ館 | 조지 여관 | posada de George |
+| Janet（罗切斯特的昵称） | 珍妮特 | ジャネット | 재닛 | Janet |
+| Mrs. O'Gall / Bitternutt Lodge | 奥高尔太太 / 苦果山庄 | オゴール夫人 / ビターナット荘 | 오걸 부인 / 비터넛 산장 | señora O'Gall / Bitternutt Lodge |
+| Connaught | 康诺特 | コノート | 코노트 | Connaught |
+| horse-chestnut | 七叶树 | 栃の木 | 마로니에 | castaño de Indias |
+| Mr. Wood（牧师） | 伍德先生 | ウッド氏 | 우드 씨 | el señor Wood |
+| Briggs（律师） | 布里格斯 | ブリッグズ | 브리그스 | Briggs |
+| John Green（执事） | 约翰·格林 | ジョン・グリーン | 존 그린 | John Green |
+| Bertha Antoinetta Mason | 伯莎·安托瓦内特·梅森 | バーサ・アントワネッタ・メイソン | 버사 앤트워네타 메이슨 | Bertha Antoinetta Mason |
+| Jonas Mason | 乔纳斯·梅森 | ジョーナス・メイソン | 조너스 메이슨 | Jonas Mason |
+| Creole | 克里奥尔人 | クレオール | 크리올 | criolla |
+| Ferndean Manor | 芬丁庄园 | ファーンディーン館 | 펀딘 장원 | Ferndean Manor |
+| Grimsby Retreat | 格里姆斯比疯人院 | グリムズビー精神病院 | 그림스비 정신 병원 | asilo de Grimsby |
+| Rowland（罗切斯特的哥哥） | 罗兰 | ローランド | 롤런드 | Rowland |
+| Giacinta / Clara | 贾辛塔 / 克拉拉 | ジャチンタ / クララ | 자친타 / 클라라 | Giacinta / Clara |
+| Whitcross | 惠特克罗斯 | ウィットクロス | 휘트크로스 | Whitcross |
+| Marsh End / Moor House | 沼泽居 / 荒原居 | マーシュ・エンド / ムーア・ハウス | 마시엔드 / 무어 하우스 | Marsh End / Moor House |
+| Morton (Vale) | 莫顿（谷） | モートン（谷） | 모턴 (골짜기) | Morton (Vale) |
+| St. John Rivers | 圣约翰·里弗斯 | セント・ジョン・リヴァーズ | 세인트 존 리버스 | St. John Rivers |
+| Diana（Die）/ Mary Rivers | 黛安娜（黛）/ 玛丽·里弗斯 | ダイアナ（ダイ）/ メアリー・リヴァーズ | 다이애나 (다이) / 메리 리버스 | Diana (Die) / Mary Rivers |
+| Hannah | 汉娜 | ハンナ | 해나 | Hannah |
+| Carlo（狗） | 卡洛 | カーロ | 카를로 | Carlo |
+| Mr. Oliver / Miss Oliver | 奥利弗先生 / 奥利弗小姐 | オリヴァー氏 / ミス・オリヴァー | 올리버 씨 / 올리버 양 | el señor Oliver / la señorita Oliver |
+| Jane Elliott（化名） | 简·爱略特 | ジェイン・エリオット | 제인 엘리엇 | Jane Elliott |
+| election / predestination / reprobation | 选拔 / 宿命 / 永罚 | 神の選び / 予定 / 永遠の断罪 | 선택 / 예정 / 영원한 버림 | elección / predestinación / reprobación |
 
 注意：
 - 简的叙述用第一人称，日文用「わたし」。
@@ -89,3 +121,4 @@
 - 里德太太是简的舅母（丈夫是简母亲的哥哥）。
 - 罗切斯特称呼简：你 / 君 / 당신（하오体） / usted；仆人称他：老爷 / 旦那様 / 주인님 / el amo。罗切斯特与梅森之间：西文用 tú，韩文用 하게体。
 - 法语原句保留，后面括注译文。
+- 订婚后（第二十三章末起）西文罗切斯特对简用 tú，简对他仍用 usted / señor。日文里罗切斯特口中的简写「ジェイン」。
