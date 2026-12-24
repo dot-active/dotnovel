@@ -14,6 +14,16 @@
 | Joan（约翰故意叫错） | 琼 | ジョーン | 조앤 | Joan |
 | Mr. Rochester | 罗切斯特先生 | ロチェスター氏 | 로체스터 씨 | el señor Rochester |
 | Thornfield Hall | 桑菲尔德庄园 | ソーンフィールド邸 | 손필드 저택 | Thornfield Hall |
+| Gateshead (Hall) | 盖茨黑德府（村、教堂同名） | ゲイツヘッド邸 | 게이츠헤드 저택 | Gateshead Hall |
+| Miss Eyre / Miss Jane | 爱小姐 / 简小姐 | エアさん / ジェーンさん | 에어 양 / 제인 아가씨 | señorita Eyre / señorita Jane |
+| Miss Abbot | 艾博特小姐 | アボットさん | 애벗 양 | señorita Abbot |
+| Mr. Reed（舅舅） | 里德先生 | リード氏 | 리드 씨 | el señor Reed |
+| Mr. Lloyd | 劳埃德先生 | ロイドさん | 로이드 씨 | el señor Lloyd |
+| Sarah | 萨拉 | セアラ | 세라 | Sarah |
+| nursery | 儿童室 | 子供部屋 | 아이들 방 | cuarto de los niños |
+| Missis | 太太 | 奥様 | 마님 | la señora |
+| apothecary | 药剂师 | 薬剤師 | 약제사 | boticario |
+| Gulliver’s Travels | 《格列佛游记》 | 『ガリヴァー旅行記』 | 『걸리버 여행기』 | Los viajes de Gulliver |
 | the red-room | 红房间 | 赤い部屋 | 붉은 방 | el cuarto rojo |
 | breakfast-room | 早餐室 | 朝食室 | 아침 식사를 하는 방 | comedor de desayuno |
 | window-seat | 窗座 | 窓の腰掛け | 창가 자리 | asiento de la ventana |
