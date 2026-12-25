@@ -303,12 +303,18 @@ export const getChapterPage = cache(
             translations: { select: { locale: true, title: true } },
           },
         },
-        translations: { where: { status: 'published' }, select: { locale: true, title: true, content: true } },
+        // Only which locales exist, not their text: pulling every language's
+        // full content (~6x what the page shows) used up Neon's egress quota.
+        translations: { where: { status: 'published' }, select: { locale: true, title: true } },
       },
     })
     if (!chapter) return null
 
-    const [novelCards, prevChapter, nextChapter] = await Promise.all([
+    const [current, novelCards, prevChapter, nextChapter] = await Promise.all([
+      prisma.chapterTranslation.findFirst({
+        where: { chapterId, locale, status: 'published' },
+        select: { locale: true, title: true, content: true },
+      }),
       prisma.novelCard.findMany({
         where: { novelId: id, isActive: true },
         include: {
@@ -344,7 +350,14 @@ export const getChapterPage = cache(
       }),
     ])
 
-    return { chapter, novelCards, prevChapter, nextChapter }
+    // Same shape as before for the page: the current locale carries its text,
+    // the others are listed only so the language switcher knows they exist.
+    const translations = [
+      ...(current ? [current] : []),
+      ...chapter.translations.filter((tr) => tr.locale !== locale).map((tr) => ({ ...tr, content: '' })),
+    ]
+
+    return { chapter: { ...chapter, translations }, novelCards, prevChapter, nextChapter }
   }
 )
 
