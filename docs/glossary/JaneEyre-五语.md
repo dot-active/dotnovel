@@ -114,6 +114,18 @@
 | Mr. Oliver / Miss Oliver | 奥利弗先生 / 奥利弗小姐 | オリヴァー氏 / ミス・オリヴァー | 올리버 씨 / 올리버 양 | el señor Oliver / la señorita Oliver |
 | Jane Elliott（化名） | 简·爱略特 | ジェイン・エリオット | 제인 엘리엇 | Jane Elliott |
 | election / predestination / reprobation | 选拔 / 宿命 / 永罚 | 神の選び / 予定 / 永遠の断罪 | 선택 / 예정 / 영원한 버림 | elección / predestinación / reprobación |
+| Vale Hall | 谷府 | ヴェール・ホール | 베일 홀 | Vale Hall |
+| Rosamond Oliver | 罗莎蒙德·奥利弗 | ロザモンド・オリヴァー | 로자먼드 올리버 | Rosamond Oliver |
+| Alice Wood | 爱丽丝·伍德 | アリス・ウッド | 앨리스 우드 | Alice Wood |
+| S——（城市） | 某某城 | S―― | S시 | S*** |
+| Marmion | 《玛密恩》 | 『マーミオン』 | 《마미온》 | «Marmion» |
+| Mr. Granby / Sir Frederic Granby | 格兰比先生 / 弗雷德里克·格兰比爵士 | グランビー氏 / サー・フレデリック・グランビー | 그랜비 씨 / 프레더릭 그랜비 경 | señor Granby / sir Frederic Granby |
+| Marsh Glen | 沼泽谷 | マーシュ谷 | 늪골짜기 | Marsh Glen |
+| Hindostanee | 兴都斯坦语 | ヒンドゥスターニー語 | 힌두스탄어 | indostánico |
+| The Rochester Arms | 罗切斯特纹章（客店） | ロチェスター・アームズ | 로체스터 암스 | Las Armas de Rochester |
+| Damer de Rochester | 达默尔·德·罗切斯特 | デイマー・ド・ロチェスター | 데이머 드 로체스터 | Damer de Rochester |
+| Captain Fitzjames / Mr. Wharton | 菲茨詹姆斯上校 / 沃顿先生 | フィッツジェイムズ大佐 / ウォートン氏 | 피츠제임스 대령 / 워튼 씨 | capitán Fitzjames / señor Wharton |
+| Greatheart / Apollyon | 大心 / 亚玻伦 | グレートハート / アポリオン | 대담 / 아볼루온 | Gran Corazón / Apolión |
 
 注意：
 - 简的叙述用第一人称，日文用「わたし」。
@@ -122,3 +134,4 @@
 - 罗切斯特称呼简：你 / 君 / 당신（하오体） / usted；仆人称他：老爷 / 旦那様 / 주인님 / el amo。罗切斯特与梅森之间：西文用 tú，韩文用 하게体。
 - 法语原句保留，后面括注译文。
 - 订婚后（第二十三章末起）西文罗切斯特对简用 tú，简对他仍用 usted / señor。日文里罗切斯特口中的简写「ジェイン」。
+- 圣约翰对简：西文第三十四章求婚起用 tú，之前用 usted；日文认亲后（第三十三章末）改用普通体；韩文一直用 하오体。
