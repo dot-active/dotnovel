@@ -150,10 +150,12 @@ async function pathsFromSite() {
   await pool(novels, CONCURRENCY, async (n) => {
     const page = await get(n.path, { wantBody: true })
     if (page.status !== 200 || !page.body) return
+    // Rejoin the RSC payload chunks so links split across two chunks are whole.
+    const body = page.body.replace(/"\]\)<\/script><script>self\.__next_f\.push\(\[1,"/g, '')
     // IDs are 25-character cuids. The RSC payload is split into chunks, so a
     // link can be cut off mid-ID; only take complete ones.
     const chapterLink = new RegExp(`/novels/${n.id}/chapters/([a-z0-9]{25})(?![a-z0-9])`, 'g')
-    for (const [, chapterId] of page.body.matchAll(chapterLink)) {
+    for (const [, chapterId] of body.matchAll(chapterLink)) {
       paths.add(`/${n.locale}/novels/${n.id}/chapters/${chapterId}`)
     }
   })
