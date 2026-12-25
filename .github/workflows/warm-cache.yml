@@ -1,0 +1,43 @@
+# Every production deploy starts Vercel's page cache empty. Without this,
+# crawlers regenerate the ~3,700 novel/chapter pages one at a time, and each of
+# those wakes the Neon database (which is what used up the free compute quota).
+# This requests every page once, right after the deploy, so the database is
+# busy for a few minutes instead of all day.
+#
+# Vercel reports each deployment to GitHub; this runs when a Production one
+# succeeds. It reads the page list from the site itself (sitemap → novel pages
+# → chapter links), so it needs no secrets. Docs-only commits are not deployed
+# at all (Vercel project setting "Ignored Build Step"), so they never get here.
+name: Warm page cache after production deploy
+
+on:
+  deployment_status:
+
+concurrency:
+  group: warm-cache
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/warmCache.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Give the production domain a moment to point at the new deployment.
+      - run: sleep 60
+
+      - run: node scripts/warmCache.mjs --crawl

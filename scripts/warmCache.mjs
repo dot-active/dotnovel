@@ -4,11 +4,19 @@
 // tail of pages hit the cache instead of waking the Neon compute.
 //
 //   node scripts/warmCache.mjs [--base https://www.novelphere.com]
-//                              [--paths paths.txt] [--concurrency 3]
+//                              [--crawl | --paths paths.txt] [--concurrency 3]
 //
-// Page list: one path per line from --paths, otherwise built from the database
-// (DATABASE_URL, read from the environment or .env/.env.local). Home and novel
-// list pages for every locale are always added.
+// Page list, in order of preference:
+//   --crawl   read the site itself: novel pages from /sitemap.xml, then every
+//             chapter linked from each novel page. Needs no credentials, so the
+//             post-deploy GitHub Action (.github/workflows/warm-cache.yml) uses it.
+//   --paths   one path per line from a file.
+//   otherwise built from the database (DATABASE_URL, read from the environment
+//             or .env/.env.local).
+// Home and novel list pages for every locale are always added.
+//
+// Every deploy starts Vercel's page cache empty, so run this after each one;
+// otherwise crawlers regenerate the pages one by one, each waking the database.
 //
 // The requests only fetch HTML; no page JavaScript runs, so view counts, author
 // points and analytics are not affected. A cookie jar carries the Clerk
@@ -29,6 +37,7 @@ function arg(name, fallback) {
 const BASE = arg('base', 'https://www.novelphere.com').replace(/\/$/, '')
 const CONCURRENCY = Number(arg('concurrency', '3'))
 const PATHS_FILE = arg('paths')
+const CRAWL = process.argv.includes('--crawl')
 
 function loadEnvFiles() {
   for (const file of ['.env.local', '.env']) {
@@ -85,7 +94,7 @@ function cookieHeader(url, { ageVerified }) {
   return [...cookies].map(([k, v]) => `${k}=${v}`).join('; ')
 }
 
-async function get(pathname, { ageVerified = true } = {}) {
+async function get(pathname, { ageVerified = true, wantBody = false } = {}) {
   let url = BASE + pathname
   for (let hop = 0; hop < 8; hop++) {
     const res = await fetch(url, {
@@ -104,16 +113,61 @@ async function get(pathname, { ageVerified = true } = {}) {
       url = new URL(location, url).toString()
       continue
     }
-    await res.arrayBuffer()
-    return { status: res.status, finalUrl: url }
+    const body = wantBody ? await res.text() : (await res.arrayBuffer(), undefined)
+    return { status: res.status, finalUrl: url, body }
   }
   return { status: 'too-many-redirects', finalUrl: url }
 }
 
+/** Runs fn over items, `limit` at a time. */
+async function pool(items, limit, fn) {
+  let next = 0
+  await Promise.all(
+    Array.from({ length: limit }, async () => {
+      while (next < items.length) await fn(items[next++])
+    })
+  )
+}
+
+/**
+ * Novel pages from the sitemap, plus every chapter each novel page links to.
+ * Chapters inside collapsed volumes are not in the rendered list, but their
+ * links are in the page's RSC payload (as /novels/<id>/chapters/<cid>,
+ * without the locale), so the whole HTML is scanned.
+ */
+async function pathsFromSite() {
+  const sitemap = await get('/sitemap.xml', { wantBody: true })
+  if (sitemap.status !== 200) throw new Error(`sitemap.xml returned ${sitemap.status}`)
+  const novelPage = new RegExp(`^/(${LOCALES.join('|')})/novels/([a-z0-9]+)$`)
+  const novels = []
+  for (const [, loc] of sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const m = new URL(loc).pathname.match(novelPage)
+    if (m) novels.push({ path: m[0], locale: m[1], id: m[2] })
+  }
+  if (novels.length === 0) throw new Error('no novel pages found in sitemap.xml')
+
+  const paths = new Set(novels.map((n) => n.path))
+  await pool(novels, CONCURRENCY, async (n) => {
+    const page = await get(n.path, { wantBody: true })
+    if (page.status !== 200 || !page.body) return
+    const chapterLink = new RegExp(`/novels/${n.id}/chapters/([a-z0-9]+)`, 'g')
+    for (const [, chapterId] of page.body.matchAll(chapterLink)) {
+      paths.add(`/${n.locale}/novels/${n.id}/chapters/${chapterId}`)
+    }
+  })
+  console.log(`Crawl found ${novels.length} novel pages and ${paths.size - novels.length} chapter pages`)
+  return [...paths]
+}
+
 async function main() {
-  const pages = PATHS_FILE
-    ? fs.readFileSync(PATHS_FILE, 'utf-8').split('\n').map((s) => s.trim()).filter(Boolean)
-    : await pathsFromDatabase()
+  // One request first so the Clerk handshake cookies exist before fanning out.
+  await get('/zh-CN')
+
+  const pages = CRAWL
+    ? await pathsFromSite()
+    : PATHS_FILE
+      ? fs.readFileSync(PATHS_FILE, 'utf-8').split('\n').map((s) => s.trim()).filter(Boolean)
+      : await pathsFromDatabase()
 
   // Lists and home are cached per age-verification state; warm both variants.
   const listPages = LOCALES.flatMap((l) => [`/${l}`, `/${l}/novels`])
@@ -122,9 +176,6 @@ async function main() {
     ...listPages.map((p) => ({ p, ageVerified: true })),
     ...pages.map((p) => ({ p, ageVerified: true })),
   ]
-
-  // One request first so the Clerk handshake cookies exist before fanning out.
-  await get('/zh-CN')
 
   console.log(`Warming ${jobs.length} pages on ${BASE} (concurrency ${CONCURRENCY})`)
   const started = Date.now()
@@ -156,6 +207,9 @@ async function main() {
   await Promise.all(Array.from({ length: CONCURRENCY }, worker))
   console.log(`Finished in ${Math.round((Date.now() - started) / 1000)}s`, statuses)
   if (failures.length) console.log('Not 200:\n' + failures.slice(0, 50).join('\n'))
+  // A few 404s (a chapter unpublished since the list was built) are fine;
+  // many failures mean the warm-up itself is broken, so fail the CI job.
+  if (failures.length > jobs.length * 0.05) process.exitCode = 1
 }
 
 main().catch((err) => {
