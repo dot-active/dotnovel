@@ -77,6 +77,9 @@ _最后更新：2026-12-25_
 
 ## 变更记录
 
+### 2026-12-25 从 dummynovels 删掉封神演義之后在网站上翻译的 6 本书
+- 按 Rudi 的要求，删掉 dummynovels 里《羅生門》《운수 좋은 날》《메밀꽃 필 무렵》《Jane Eyre》《홍길동전》《Marianela》整个文件夹（dummynovels 提交 `276227a`，117 个文件，包括 Jane Eyre 的人物提示词）。这几本书的译文都是直接在网站数据库里做的，dummynovels 里只有原文，留着容易被误导入。网站上的书和译文没有动。需要找回时，在 dummynovels 的 git 历史里都有。
+
 ### 2026-12-25 翻译流程搬到 dummynovels（不连数据库）
 - 新增 dummynovels 的 `translate-novel` skill（dummynovels 提交 `ebc58fd`，已在 main）：在章节文件里翻译，带段落对齐规则、对齐检查脚本（段数、缺章、语言目录名、长度比提示）和与网站相同设置的简繁转换脚本。译好合并到 dummynovels 的 main。
 - `docs/手动翻译流程.md` 顶部加了说明：新翻译用 dummynovels 的 skill；原来的数据库流程只用于直接修改网站上已有的译文。
