@@ -3,6 +3,7 @@ import { PrismaNeonHTTP } from '@prisma/adapter-neon'
 import { neon, types } from '@neondatabase/serverless'
 import * as fs from 'fs'
 import * as path from 'path'
+import { notifyRevalidate } from '../src/lib/notifyRevalidate'
 
 interface ClerkUser {
   id: string
@@ -107,6 +108,7 @@ async function main() {
   let createdChapters = 0
   let updatedChapters = 0
   let failedNovels = 0
+  const touchedNovelIds = new Set<string>()
 
   for (const novelFolder of novelFolders) {
     try {
@@ -202,6 +204,7 @@ async function main() {
         }
 
         targetNovelId = novel.id
+        touchedNovelIds.add(targetNovelId)
         createdNovels++
         console.log(`  ✅ 创建小说 (id: ${novel.id}, sourceLocale: ${novel.sourceLocale})`)
       } else {
@@ -209,6 +212,7 @@ async function main() {
         // UPDATE novel
         // ========================
         targetNovelId = existingNovel.id
+        touchedNovelIds.add(targetNovelId)
 
         const updateData: Record<string, any> = {}
         if (novelData.coverUrl !== undefined) updateData.coverUrl = novelData.coverUrl
@@ -437,6 +441,9 @@ async function main() {
       failedNovels++
     }
   }
+
+  // Only these novels' cached pages are refreshed, not the whole site.
+  await notifyRevalidate([...touchedNovelIds])
 
   console.log('\n=== 导入完成 ===')
   console.log(`✅ 新建小说：${createdNovels} 本`)

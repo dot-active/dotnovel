@@ -4,7 +4,12 @@ import { clerkClient } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getAuthRole } from '@/lib/auth'
-import { invalidatePublicContent } from '@/lib/publicData'
+import {
+  invalidateLists,
+  invalidateNovel,
+  invalidateNovelPages,
+  invalidatePublicContent,
+} from '@/lib/publicData'
 import { collectNovelImageKeys, deleteImagesIfUnused } from '@/lib/novelAssets'
 
 async function assertAdmin() {
@@ -26,8 +31,8 @@ export async function toggleNovelPublishStatus(formData: FormData) {
     data: { publishStatus: newStatus },
   })
 
-  invalidatePublicContent()
-  revalidatePath('/', 'layout')
+  invalidateNovel(novelId)
+  revalidatePath('/[locale]/admin/novels', 'page')
 }
 
 export async function deleteNovelAdmin(formData: FormData) {
@@ -44,8 +49,8 @@ export async function deleteNovelAdmin(formData: FormData) {
   // Cover and card images live in R2, outside the cascade.
   await deleteImagesIfUnused(imageKeys)
 
-  invalidatePublicContent()
-  revalidatePath('/', 'layout')
+  invalidateNovel(novelId)
+  revalidatePath('/[locale]/admin/novels', 'page')
 }
 
 // ── Users ────────────────────────────────────────────────────────────────────
@@ -76,8 +81,8 @@ export async function toggleNovelFeatured(formData: FormData) {
     data: { isFeatured: !current },
   })
 
-  invalidatePublicContent()
-  revalidatePath('/', 'layout')
+  invalidateNovel(novelId)
+  revalidatePath('/[locale]/admin/novels', 'page')
 }
 
 // ── Novel stats ──────────────────────────────────────────────────────────────
@@ -123,8 +128,9 @@ export async function updateNovelStats(formData: FormData) {
     }
   })
 
-  invalidatePublicContent()
-  revalidatePath('/[locale]/admin/novels')
+  invalidateNovelPages(novelId)
+  invalidateLists()
+  revalidatePath('/[locale]/admin/novels', 'page')
 }
 
 // ── Categories ───────────────────────────────────────────────────────────────
@@ -137,8 +143,8 @@ export async function createCategory(formData: FormData) {
   }
 
   await prisma.category.create({ data: { slug } })
-  invalidatePublicContent()
-  revalidatePath('/[locale]/admin/categories')
+  invalidateLists()
+  revalidatePath('/[locale]/admin/categories', 'page')
 }
 
 export async function deleteCategory(formData: FormData) {
@@ -149,8 +155,8 @@ export async function deleteCategory(formData: FormData) {
   if (novelCount > 0) throw new Error(`该分类下有 ${novelCount} 部小说，无法删除`)
 
   await prisma.category.delete({ where: { id: categoryId } })
-  invalidatePublicContent()
-  revalidatePath('/[locale]/admin/categories')
+  invalidateLists()
+  revalidatePath('/[locale]/admin/categories', 'page')
 }
 
 // ── Cache ───────────────────────────────────────────────────────────────────

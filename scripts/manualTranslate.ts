@@ -204,7 +204,7 @@ async function cmdList() {
   }
 }
 
-async function cmdExport(requestId: string | undefined) {
+async function cmdExport(requestId: string | undefined): Promise<string> {
   const request = await loadRequest(requestId)
   const { sourceLocale } = request.novel
   const { targetLocale } = request
@@ -212,7 +212,7 @@ async function cmdExport(requestId: string | undefined) {
 
   if (await completeIfEmpty(request)) {
     console.log('✅ 该任务没有剩余章节，已标记完成')
-    return
+    return request.novelId
   }
 
   // zh-CN ↔ zh-TW is a deterministic character conversion — no translation
@@ -224,7 +224,7 @@ async function cmdExport(requestId: string | undefined) {
       console.log(`  ✅ 第 ${c.order} 章（OpenCC）`)
     }
     console.log(`🎉 ${sourceLocale} → ${targetLocale} 简繁转换完成，任务已完成`)
-    return
+    return request.novelId
   }
 
   // Start from an empty directory: the request row is reused whenever a
@@ -255,9 +255,10 @@ async function cmdExport(requestId: string | undefined) {
   console.log(`📤 已导出剩余 ${chapters.length} 章（${sourceLocale} → ${targetLocale}）到：`)
   console.log(`   ${dir}`)
   console.log(`   译文写入同名 .out.txt（可以只写一部分），然后运行 import ${request.id}`)
+  return request.novelId
 }
 
-async function cmdImport(requestId: string | undefined) {
+async function cmdImport(requestId: string | undefined): Promise<string> {
   const request = await loadRequest(requestId)
   const dir = path.join(WORK_ROOT, request.id)
   if (!fs.existsSync(dir)) throw new Error(`工作目录不存在，先运行 export ${request.id}`)
@@ -297,6 +298,7 @@ async function cmdImport(requestId: string | undefined) {
       `⏳ 本次导入 ${ready.length} 章，还剩 ${request.chapterIds.length} 章，任务保持等待中（下次 export 只会导出剩余章节）`
     )
   }
+  return request.novelId
 }
 
 async function cmdCancel(requestId: string | undefined) {
@@ -367,16 +369,14 @@ async function main() {
     case 'list':
       return cmdList()
     case 'export':
-      await cmdExport(arg)
-      return notifyRevalidate()
+      return notifyRevalidate([await cmdExport(arg)])
     case 'import':
-      await cmdImport(arg)
-      return notifyRevalidate()
+      return notifyRevalidate([await cmdImport(arg)])
     case 'cancel':
       return cmdCancel(arg)
     case 'requeue-misaligned':
       await cmdRequeueMisaligned(arg, process.argv[4])
-      return notifyRevalidate()
+      return notifyRevalidate(arg ? [arg] : [])
     default:
       console.error('用法：npm run translate:manual -- <list | export <id> | import <id> | cancel <id> | requeue-misaligned <novelId> <locale>>')
       process.exitCode = 1

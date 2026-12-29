@@ -1,7 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { invalidatePublicContent } from '@/lib/publicData'
+import { invalidateNovel } from '@/lib/publicData'
 
 export async function POST(
   _req: NextRequest,
@@ -31,6 +31,6 @@ export async function POST(
     }),
   ])
 
-  invalidatePublicContent()
+  invalidateNovel(novelId)
   return NextResponse.json({ success: true, publishedChapters })
 }
