@@ -8,7 +8,7 @@ import { prisma } from '@/lib/prisma'
 import { tasks } from '@trigger.dev/sdk/v3'
 import type { translateChapter } from '@/src/trigger/translateChapter'
 import type { translateNovel } from '@/src/trigger/translateNovel'
-import { invalidatePublicContent } from '@/lib/publicData'
+import { invalidateLists, invalidateNovel } from '@/lib/publicData'
 import { collectNovelImageKeys, deleteImagesIfUnused } from '@/lib/novelAssets'
 import { isSupportedLocale } from '@/i18n/routing'
 import { normalizeYouTubeUrl } from '@/lib/youtube'
@@ -98,6 +98,7 @@ export async function createNovel(formData: FormData) {
     }
   }
 
+  invalidateLists()
   redirect(`/${locale}/author/novels/${novel.id}/chapters/new`)
 }
 
@@ -155,7 +156,7 @@ export async function createChapter(
     }
   }
 
-  invalidatePublicContent()
+  invalidateNovel(novelId)
   revalidatePath(`/${browsingLocale}/author/novels/${novelId}/chapters`)
 
   if (continueAdding && publishStatus === 'published') {
@@ -208,7 +209,7 @@ export async function updateNovel(formData: FormData) {
       },
     })
 
-    invalidatePublicContent()
+    invalidateNovel(novelId)
     revalidatePath(`/${locale}/author/novels/${novelId}/edit`)
     return
   }
@@ -260,6 +261,7 @@ export async function updateNovel(formData: FormData) {
     },
   })
 
+  invalidateNovel(novelId)
   redirect(`/${locale}/author/dashboard`)
 }
 
@@ -341,7 +343,7 @@ export async function updateChapter(
     }
   }
 
-  invalidatePublicContent()
+  invalidateNovel(novelId)
   revalidatePath(`/${browsingLocale}/author/novels/${novelId}/chapters`)
 
   return { redirectUrl: `/${browsingLocale}/author/novels/${novelId}/chapters` }
@@ -365,7 +367,7 @@ export async function deleteChapter(
 
   await prisma.chapter.delete({ where: { id: chapterId } })
 
-  invalidatePublicContent()
+  invalidateNovel(novelId)
   revalidatePath(`/${locale}/author/novels/${novelId}/chapters`)
   return { redirectUrl: `/${locale}/author/novels/${novelId}/chapters` }
 }
@@ -385,7 +387,7 @@ export async function deleteNovel(formData: FormData) {
   // Cover and card images live in R2, outside the cascade.
   await deleteImagesIfUnused(imageKeys)
 
-  invalidatePublicContent()
+  invalidateNovel(novelId)
   revalidatePath(`/${locale}/author/dashboard`)
   redirect(`/${locale}/author/dashboard`)
 }

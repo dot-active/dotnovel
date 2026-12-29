@@ -14,9 +14,9 @@ import VolumeAccordion from './_components/VolumeAccordion'
 import styles from './page.module.css'
 
 // Served as a static page (see the chapter page for the rules). Content edits
-// invalidate it immediately; the daily revalidation only refreshes the view and
-// favorite counters, which change without an invalidation.
-export const revalidate = 86400
+// invalidate it immediately; the weekly revalidation only refreshes the view
+// counter, which changes without an invalidation.
+export const revalidate = 604800
 export function generateStaticParams() {
   return []
 }

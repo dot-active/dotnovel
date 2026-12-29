@@ -13,6 +13,10 @@ export async function DELETE(
 
   const body = await req.json().catch(() => ({}))
   const soft = body.soft !== false
+  const comment = await prisma.comment.findUnique({
+    where: { id: params.id },
+    select: { chapterId: true, chapter: { select: { novelId: true } } },
+  })
 
   if (soft) {
     await prisma.comment.update({
@@ -23,7 +27,9 @@ export async function DELETE(
     await prisma.comment.delete({ where: { id: params.id } })
   }
 
-  invalidateCommentCounts()
+  if (comment) {
+    invalidateCommentCounts({ novelId: comment.chapter.novelId, chapterId: comment.chapterId })
+  }
   return NextResponse.json({ success: true })
 }
 
@@ -43,8 +49,10 @@ export async function PATCH(
   const comment = await prisma.comment.update({
     where: { id: params.id },
     data: { isDeleted: body.isDeleted },
+    include: { chapter: { select: { novelId: true } } },
   })
 
-  invalidateCommentCounts()
-  return NextResponse.json(comment)
+  const { chapter, ...rest } = comment
+  invalidateCommentCounts({ novelId: chapter.novelId, chapterId: rest.chapterId })
+  return NextResponse.json(rest)
 }

@@ -120,7 +120,7 @@ export const translateNovel = task({
         where: { id: translationRequestId },
         data: { status: 'completed' },
       })
-      await notifyRevalidate()
+      await notifyRevalidate([novelId])
     } catch (err) {
       await prisma.translationRequest.update({
         where: { id: translationRequestId },

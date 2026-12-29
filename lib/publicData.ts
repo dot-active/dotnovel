@@ -13,9 +13,14 @@ import { routing } from '@/i18n/routing'
  * database directly — a second, per-instance data cache underneath could hand
  * a regeneration stale data and freeze it into the page.
  *
- * The home page and novel list still render per request (they read the age
- * verification cookie), so their loaders keep a data cache; it refreshes at
- * most daily because the lists sort by view count.
+ * Each of those pages carries its novel's tag (tagPage), so a write expires the
+ * pages of that one novel. Expiring the whole site is expensive — about 3,700
+ * pages then have to be rendered again — so keep invalidatePublicContent() for
+ * the admin "clear cache" button and for callers that can't name the novel.
+ *
+ * The home page is static too, in two versions (see HomeContent). The novel
+ * list still renders per request (search params, age cookie), so its loader
+ * keeps a data cache; it refreshes at most daily because it sorts by view count.
  *
  * Writes made through the app call the invalidate* helpers below; the
  * Trigger.dev tasks and the manual translation script do so through
@@ -28,17 +33,40 @@ const PUBLIC_CONTENT_TAG = 'public-content'
 const contentCache = { tags: [PUBLIC_CONTENT_TAG], revalidate: false as const }
 const listCache = { tags: [PUBLIC_CONTENT_TAG], revalidate: LIST_REVALIDATE_SECONDS }
 
-const NOVEL_PAGE = '/[locale]/novels/[id]'
-const CHAPTER_PAGE = '/[locale]/novels/[id]/chapters/[chapterId]'
+// Route patterns must include the route groups, as in the app/ folder; without
+// them revalidatePath matches nothing.
+const NOVEL_PAGE = '/[locale]/(site)/novels/[id]'
+const CHAPTER_PAGE = '/[locale]/(reading)/novels/[id]/chapters/[chapterId]'
 
-/** Content changed somewhere: expire every novel and chapter page, and the lists. */
+const novelTag = (novelId: string) => `novel:${novelId}`
+
+/**
+ * Attach a cache tag to the static page being rendered, so revalidateTag(tag)
+ * expires it. Next 14 takes page tags from the cached calls made while
+ * rendering, hence this one, which caches nothing but a constant.
+ */
+const tagPage = (tag: string) =>
+  unstable_cache(async () => 1, ['page-tag', tag], { tags: [tag], revalidate: false })()
+
+/** The home page and the novel lists only. */
+export function invalidateLists() {
+  revalidateTag(PUBLIC_CONTENT_TAG)
+}
+
+/** One novel's content changed: expire its novel and chapter pages, and the lists. */
+export function invalidateNovel(novelId: string) {
+  revalidateTag(novelTag(novelId))
+  invalidateLists()
+}
+
+/** Everything: expire every novel and chapter page, and the lists. */
 export function invalidatePublicContent() {
   revalidateTag(PUBLIC_CONTENT_TAG)
   revalidatePath(NOVEL_PAGE, 'page')
   revalidatePath(CHAPTER_PAGE, 'page')
 }
 
-/** One novel's counters changed (e.g. favorites): expire just its pages. */
+/** Something only the novel page shows changed (counters, volumes): keep its chapter pages. */
 export function invalidateNovelPages(novelId: string) {
   for (const locale of routing.locales) revalidatePath(`/${locale}/novels/${novelId}`)
 }
@@ -59,55 +87,52 @@ export function invalidateCommentCounts(target?: { novelId: string; chapterId: s
 
 // ── Home ──────────────────────────────────────────────────────────────────
 
-export const getHomeNovels = unstable_cache(
-  async (locale: string, ageVerified: boolean) => {
-    const adultFilter = ageVerified ? {} : { isAdult: false as const }
-    const [featuredNovels, trendingNovels] = await Promise.all([
-      prisma.novel.findMany({
-        where: {
-          isFeatured: true,
-          publishStatus: 'published',
-          translations: { some: { locale } },
-          ...adultFilter,
+export async function getHomeNovels(locale: string, ageVerified: boolean) {
+  await tagPage(PUBLIC_CONTENT_TAG)
+  const adultFilter = ageVerified ? {} : { isAdult: false as const }
+  const [featuredNovels, trendingNovels] = await Promise.all([
+    prisma.novel.findMany({
+      where: {
+        isFeatured: true,
+        publishStatus: 'published',
+        translations: { some: { locale } },
+        ...adultFilter,
+      },
+      select: {
+        id: true,
+        title: true,
+        author: true,
+        coverUrl: true,
+        translations: {
+          where: { locale },
+          select: { title: true, description: true },
         },
-        select: {
-          id: true,
-          title: true,
-          author: true,
-          coverUrl: true,
-          translations: {
-            where: { locale },
-            select: { title: true, description: true },
-          },
+      },
+      orderBy: { updatedAt: 'desc' },
+      take: 8,
+    }),
+    prisma.novel.findMany({
+      where: {
+        publishStatus: 'published',
+        translations: { some: { locale } },
+        ...adultFilter,
+      },
+      select: {
+        id: true,
+        title: true,
+        author: true,
+        viewCount: true,
+        translations: {
+          where: { locale },
+          select: { title: true },
         },
-        orderBy: { updatedAt: 'desc' },
-        take: 8,
-      }),
-      prisma.novel.findMany({
-        where: {
-          publishStatus: 'published',
-          translations: { some: { locale } },
-          ...adultFilter,
-        },
-        select: {
-          id: true,
-          title: true,
-          author: true,
-          viewCount: true,
-          translations: {
-            where: { locale },
-            select: { title: true },
-          },
-        },
-        orderBy: { viewCount: 'desc' },
-        take: 8,
-      }),
-    ])
-    return { featuredNovels, trendingNovels }
-  },
-  ['home-novels'],
-  listCache
-)
+      },
+      orderBy: { viewCount: 'desc' },
+      take: 8,
+    }),
+  ])
+  return { featuredNovels, trendingNovels }
+}
 
 // ── Novel list ────────────────────────────────────────────────────────────
 
@@ -189,6 +214,7 @@ export const getCategories = unstable_cache(
 
 export const getNovelMeta = cache(
   async (id: string, locale: string) => {
+    await tagPage(novelTag(id))
     const [translation, publishedLocales, novel] = await Promise.all([
       prisma.novelTranslation.findFirst({
         where: { novelId: id, locale, status: 'published' },
@@ -212,6 +238,7 @@ export const getNovelMeta = cache(
 
 export const getNovelDetail = cache(
   async (id: string, locale: string) => {
+    await tagPage(novelTag(id))
     const novel = await prisma.novel.findFirst({
       where: { id, publishStatus: 'published' },
       include: {
@@ -266,6 +293,7 @@ export const getNovelDetail = cache(
 
 export const getChapterMeta = cache(
   async (id: string, chapterId: string, locale: string) => {
+    await tagPage(novelTag(id))
     const [translation, chapterTr, chapterLocales] = await Promise.all([
       prisma.novelTranslation.findFirst({
         where: { novelId: id, locale, status: 'published' },
@@ -293,6 +321,7 @@ export const getChapterMeta = cache(
 
 export const getChapterPage = cache(
   async (id: string, chapterId: string, locale: string) => {
+    await tagPage(novelTag(id))
     const chapter = await prisma.chapter.findFirst({
       where: { id: chapterId, novelId: id },
       include: {

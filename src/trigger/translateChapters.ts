@@ -54,7 +54,7 @@ export const translateChapters = task({
           errorMessage: failedCount > 0 ? `${failedCount}/${chapterIds.length} chapters failed` : null,
         },
       })
-      await notifyRevalidate()
+      await notifyRevalidate([novelId])
     } catch (err) {
       await prisma.translationRequest.update({
         where: { id: translationRequestId },

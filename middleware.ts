@@ -27,6 +27,44 @@ const isOnboardingCheckRoute = createRouteMatcher([
 
 const isOnboardingRoute = new RegExp(`^/(${localePattern})/onboarding`)
 
+// Pages that never look at the signed-in user on the server: they are static, or
+// (novel list) only read the age cookie. The header and buttons that depend on
+// the user are filled in by Clerk in the browser.
+const publicPage = new RegExp(`^(/(${localePattern}))?(/(novels(/.*)?|about|terms|cards|home-verified))?/?$`)
+const homePage = new RegExp(`^/(${localePattern})/?$`)
+const verifiedHomePage = new RegExp(`^/(${localePattern})/home-verified/?$`)
+
+// Clerk costs CPU on every request, and on a first visit it also redirects
+// twice, so public pages skip it. Clerk must still see anything that is not a
+// plain page read (server actions are POSTs to the page's own URL) and its own
+// sign-in redirects, which carry __clerk_* parameters.
+function skipsAuth(req: NextRequest): boolean {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return false
+  if (Array.from(req.nextUrl.searchParams.keys()).some((k) => k.startsWith('__clerk'))) return false
+  const { pathname } = req.nextUrl
+  return pathname === '/sitemap.xml' || pathname === '/robots.txt' || publicPage.test(pathname)
+}
+
+function publicResponse(req: NextRequest): NextResponse {
+  const { pathname } = req.nextUrl
+  if (pathname === '/sitemap.xml' || pathname === '/robots.txt') return NextResponse.next()
+
+  // /home-verified is only ever served through the rewrite below.
+  if (verifiedHomePage.test(pathname)) {
+    return NextResponse.redirect(new URL(pathname.replace(/\/home-verified\/?$/, ''), req.url))
+  }
+
+  const res = intlMiddleware(req)
+  if (res.ok && homePage.test(pathname) && req.cookies.get('age_verified')?.value === '1') {
+    const headers = new Headers(res.headers)
+    headers.delete('x-middleware-next')
+    const url = req.nextUrl.clone()
+    url.pathname = `${pathname.replace(/\/$/, '')}/home-verified`
+    return NextResponse.rewrite(url, { headers })
+  }
+  return res
+}
+
 const handler = clerkMiddleware(async (auth, req) => {
   const { userId } = await auth()
   const pathname = req.nextUrl.pathname
@@ -71,6 +109,7 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
   if (pathname !== '/robots.txt' && isBlockedBot(req.headers.get('user-agent'))) {
     return new NextResponse(null, { status: 403 })
   }
+  if (skipsAuth(req)) return publicResponse(req)
   return handler(req, event)
 }
 

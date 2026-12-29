@@ -14,6 +14,11 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: 'ids required' }, { status: 400 })
   }
 
+  const chapters = await prisma.chapter.findMany({
+    where: { comments: { some: { id: { in: ids } } } },
+    select: { id: true, novelId: true },
+  })
+
   if (soft !== false) {
     await prisma.comment.updateMany({
       where: { id: { in: ids } },
@@ -25,6 +30,6 @@ export async function DELETE(req: NextRequest) {
     })
   }
 
-  invalidateCommentCounts()
+  for (const c of chapters) invalidateCommentCounts({ novelId: c.novelId, chapterId: c.id })
   return NextResponse.json({ success: true, count: ids.length })
 }

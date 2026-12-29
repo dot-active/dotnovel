@@ -1,7 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { invalidatePublicContent } from '@/lib/publicData'
+import { invalidateNovelPages } from '@/lib/publicData'
 
 // GET /api/volumes?novelId=xxx  — list all volumes of a novel
 export async function GET(req: Request) {
@@ -63,6 +63,6 @@ export async function POST(req: Request) {
     include: { translations: true },
   })
 
-  invalidatePublicContent()
+  invalidateNovelPages(novelId)
   return NextResponse.json(volume)
 }

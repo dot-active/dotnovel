@@ -183,6 +183,16 @@ export async function publicHttp(ctx) {
     }
   })
 
+  await test('PUB-13b', 'home page is served without Clerk, and the 18+ version only through the age cookie', { covers: ['PAGE /[locale]/home-verified'] }, async () => {
+    const home = await req('/en')
+    assertStatus(home, 200, 'home')
+    assert(!home.headers.get('x-clerk-auth-status'), 'home page went through Clerk')
+    assertStatus(await req('/en', { headers: { cookie: 'age_verified=1' } }), 200, 'home with age cookie')
+    const direct = await req('/en/home-verified', { redirect: 'manual' })
+    assertStatus(direct, 307, 'direct /home-verified')
+    assert(/\/en$/.test(direct.headers.get('location') ?? ''), 'direct /home-verified should redirect to the home page')
+  })
+
   await test('PUB-14', 'GET /api/age-status reports unverified and is never cached', { covers: ['API GET /api/age-status'] }, async () => {
     const r = await req('/api/age-status')
     assertStatus(r, 200)
